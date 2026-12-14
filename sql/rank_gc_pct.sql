@@ -24,7 +24,7 @@ SELECT
     p.player_name,
     p.gc,
     p.appearances,
-    ROUND((p.gc::NUMERIC / NULLIF(p.appearances, 0)) * 100, 2) AS gc_pct
+    ROUND(p.gc::NUMERIC / NULLIF(p.appearances, 0), 2) AS gc_pct
 FROM player_gc_stats p
 ORDER BY gc_pct ASC, p.gc ASC, p.player_name ASC
 LIMIT 10;

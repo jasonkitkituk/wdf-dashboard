@@ -23,7 +23,7 @@ SELECT
     p.player_name,
     p.ga,
     p.appearances,
-    ROUND((p.ga::NUMERIC / NULLIF(p.appearances, 0)) * 100, 2) AS ga_pct
+    ROUND(p.ga::NUMERIC / NULLIF(p.appearances, 0), 2) AS ga_pct
 FROM player_ga_stats p
 ORDER BY ga_pct DESC, p.ga DESC, p.player_name ASC
 LIMIT 10;

@@ -23,7 +23,7 @@ SELECT
     p.player_name,
     p.goal,
     p.appearances,
-    ROUND((p.goal::NUMERIC / NULLIF(p.appearances, 0)) * 100, 2) AS goal_pct
+    ROUND(p.goal::NUMERIC / NULLIF(p.appearances, 0), 2) AS goal_pct
 FROM player_goal_stats p
 ORDER BY goal_pct DESC, p.goal DESC, p.player_name ASC
 LIMIT 10;

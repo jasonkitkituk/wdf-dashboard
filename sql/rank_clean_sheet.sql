@@ -12,7 +12,7 @@ WITH player_cs_stats AS (
       AND (%s::integer IS NULL OR m.pitch_aside = %s::integer)
       -- {{DATE_FILTER}}
     GROUP BY pl.id, pl.name
-    HAVING COUNT(pms.match_id) >= %s
+    HAVING COUNT(pms.match_id) > 0
 )
 SELECT 
     ROW_NUMBER() OVER (
