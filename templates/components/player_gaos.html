@@ -80,8 +80,6 @@
             </select>
         </div>
 
-
-
         <div class="gaos-control-group">
             <label><i class="fa-solid fa-sort-amount-down"></i>Order by</label>
             <select id="gaos-sort1" class="gaos-select">
@@ -99,7 +97,7 @@
             </select>
         </div>
 
-        <!-- 💡 新增：時間範圍篩選選單 -->
+        <!-- 💡 時間範圍篩選選單 -->
         <div class="gaos-control-group">
             <label><i class="fa-solid fa-calendar-days"></i>Time Range</label>
             <select id="gaos-days" class="gaos-select">
@@ -107,6 +105,8 @@
                 <option value="30">Last 30-day</option>
                 <option value="60">Last 60-day</option>
                 <option value="90">Last 90-day</option>
+                <option value="2025">Year 2025</option>
+                <option value="2026">Year 2026</option>
             </select>
         </div>
         
@@ -151,16 +151,34 @@
 </div>
 
 <script>
+    function populateGAOSYearOptions(startYear = 2025, futureYearsAhead = 0) {
+        const select = document.getElementById('gaos-days');
+        if (!select) return;
+
+        const maxYear = new Date().getFullYear() + futureYearsAhead;
+        const existingValues = new Set(Array.from(select.options).map(opt => opt.value));
+
+        for (let y = startYear; y <= maxYear; y++) {
+            const val = String(y);
+            if (!existingValues.has(val)) {
+                const option = document.createElement('option');
+                option.value = val;
+                option.textContent = `Year ${val}`;
+                select.appendChild(option);
+            }
+        }
+    }
+
     function fetchGAOSData() {
         const asideSelect = document.getElementById('gaos-aside');
-        const daysSelect = document.getElementById('gaos-days'); // 💡 取得時間選單的值
+        const daysSelect = document.getElementById('gaos-days');
         const sort1Select = document.getElementById('gaos-sort1');
         const tbody = document.getElementById('gaos-table-body');
 
         if (!tbody || !asideSelect) return;
 
         const aside = asideSelect.value;
-        const days = daysSelect.value; // 💡 取得時間參數
+        const days = daysSelect.value;
         const sort1 = sort1Select.value;
 
         tbody.innerHTML = `
@@ -170,7 +188,6 @@
                 </td>
             </tr>`;
 
-        // 💡 將 &days=${days} 帶入 API 請求
         const url = `/api/player-gaos?aside=${aside}&sort1=${sort1}&days=${days}`;
         
         fetch(url)
@@ -215,8 +232,12 @@
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', fetchGAOSData);
+        document.addEventListener('DOMContentLoaded', () => {
+            populateGAOSYearOptions(2025, 0);
+            fetchGAOSData();
+        });
     } else {
+        populateGAOSYearOptions(2025, 0);
         fetchGAOSData();
     }
 </script>

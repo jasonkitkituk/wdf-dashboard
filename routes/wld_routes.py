@@ -10,12 +10,11 @@ from routes.db import get_db_connection
 wld_bp = Blueprint('wld_bp', __name__)
 
 
-
 @wld_bp.route('/api/player-wld')
 def api_player_wld():
     aside = request.args.get('aside', 'all')
     sort1 = request.args.get('sort1', 'point:desc')
-    days = request.args.get('days', 'all')  # 💡 接收時間篩選參數 (all, 30, 60, 90)
+    days = request.args.get('days', 'all')  # 💡 接收時間篩選參數 (all, 30, 60, 90 或 4 位數年份如 2025, 2026)
 
     allowed_columns = {
         'player_name': 'pl.name',
@@ -41,20 +40,23 @@ def api_player_wld():
     col1, dir1 = parse_sort(sort1)
 
     min_games = 3 if aside == '7' else 6
-    
+
     aside_condition = ""
     query_params = []
-    
+
     if aside in ['7', '9']:
         aside_condition = "AND m.pitch_aside = %s"
         query_params.append(int(aside))
 
-    # 💡 處理時間條件篩選
+    # 💡 處理時間條件篩選（支援天數或 4 位數年份，例如 2025、2026、2027）
     date_condition = ""
     if days in ['30', '60', '90']:
         limit_date = datetime.now().date() - timedelta(days=int(days))
         date_condition = "AND m.match_date >= %s"
         query_params.append(limit_date)
+    elif days and days.isdigit() and len(days) == 4:
+        date_condition = "AND EXTRACT(YEAR FROM m.match_date)::int = %s"
+        query_params.append(int(days))
 
     sql_query = f"""
         SELECT 
@@ -100,13 +102,13 @@ def api_player_wld():
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
-        
+
         cursor.execute(sql_query, tuple(query_params))
         rows = cursor.fetchall()
-        
+
         cursor.close()
         conn.close()
-        
+
         return jsonify(rows)
 
     except Exception as e:

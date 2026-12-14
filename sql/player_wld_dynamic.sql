@@ -29,13 +29,25 @@ JOIN
     matches m ON pms.match_id = m.id
 WHERE 
     pl.is_active = true
-    -- 💡 核心：透過傳入的 aside 參數決定篩選條件 (如果是 'all' 則不限)
+    -- 💡 賽制篩選
     AND (:aside = 'all' OR m.pitch_aside = :aside::integer)
+    -- 💡 時間範圍篩選（支援 'all'、天數如 '30'/'60'/'90'、以及年份如 '2025'/'2026'）
+    AND (
+        :days = 'all'
+        OR (
+            :days ~ '^\d{4}$'
+            AND EXTRACT(YEAR FROM m.match_date)::integer = :days::integer
+        )
+        OR (
+            :days ~ '^\d+$'
+            AND :days !~ '^\d{4}$'
+            AND m.match_date >= (CURRENT_DATE - (:days::integer * INTERVAL '1 day'))::date
+        )
+    )
 GROUP BY 
     pl.id, pl.name
 HAVING 
     COUNT(pms.match_id) > 0
--- 💡 支援動態排序與第二、第三順位排序（防範 SQL Injection，後端會做白名單校驗）
 ORDER BY 
     {sort_col_1} {sort_dir_1},
     {sort_col_2} {sort_dir_2},

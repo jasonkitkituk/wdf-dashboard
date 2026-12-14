@@ -181,6 +181,8 @@
                 <option value="30">Last 30-day</option>
                 <option value="60">Last 60-day</option>
                 <option value="90">Last 90-day</option>
+                <option value="2025">Year 2025</option>
+                <option value="2026">Year 2026</option>
             </select>
         </div>
 
@@ -321,6 +323,34 @@
                 console.error('Fetch WLD 發生錯誤:', err);
                 tbody.innerHTML = `<tr><td colspan="12" style="text-align: center; color: #f87171; padding: 20px;">載入失敗</td></tr>`;
             });
+    }
+
+    function populateYearOptions(startYear = 2025, futureYearsAhead = 0) {
+        const select = document.getElementById('wld-days');
+        if (!select) return;
+
+        const maxYear = new Date().getFullYear() + futureYearsAhead;
+        const existingValues = new Set(Array.from(select.options).map(opt => opt.value));
+
+        for (let y = startYear; y <= maxYear; y++) {
+            const val = String(y);
+            if (!existingValues.has(val)) {
+                const option = document.createElement('option');
+                option.value = val;
+                option.textContent = `Year ${val}`;
+                select.appendChild(option);
+            }
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            populateYearOptions(2025, 0);
+            fetchWLDData();
+        });
+    } else {
+        populateYearOptions(2025, 0);
+        fetchWLDData();
     }
 
     if (document.readyState === 'loading') {
