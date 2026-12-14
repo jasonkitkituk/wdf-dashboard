@@ -11,6 +11,7 @@ WITH player_assist_stats AS (
     JOIN matches m ON pms.match_id = m.id
     WHERE pl.is_active = true
       AND (%s::integer IS NULL OR m.pitch_aside = %s::integer)
+      -- {{DATE_FILTER}}
     GROUP BY pl.id, pl.name
     HAVING COUNT(pms.match_id) >= %s
 )

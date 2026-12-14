@@ -12,7 +12,6 @@ SELECT
         ELSE 0 
     END) AS point,
     
-    -- 僅 >= 6 場才計算的欄位
     CASE WHEN COUNT(pms.match_id) >= 6 THEN ROUND(SUM(CASE WHEN mt.result = 'Win' THEN 3 WHEN mt.result = 'Draw' THEN 1 ELSE 0 END)::NUMERIC / NULLIF(COUNT(pms.match_id), 0), 2) ELSE NULL END AS avg_point,
     CASE WHEN COUNT(pms.match_id) >= 6 THEN ROUND((SUM(CASE WHEN mt.result = 'Win' THEN 1 ELSE 0 END)::NUMERIC / NULLIF(COUNT(pms.match_id), 0)) * 100, 2) ELSE NULL END AS win_pct,
     CASE WHEN COUNT(pms.match_id) >= 6 THEN ROUND((SUM(CASE WHEN mt.result = 'Draw' THEN 1 ELSE 0 END)::NUMERIC / NULLIF(COUNT(pms.match_id), 0)) * 100, 2) ELSE NULL END AS draw_pct,
@@ -29,13 +28,16 @@ JOIN
     matches m ON pms.match_id = m.id
 WHERE 
     pl.is_active = true
-    -- 💡 賽制篩選
     AND (:aside = 'all' OR m.pitch_aside = :aside::integer)
-    -- 💡 時間範圍篩選（支援 'all'、天數如 '30'/'60'/'90'、以及年份如 '2025'/'2026'）
     AND (
         :days = 'all'
         OR (
-            :days ~ '^\d{4}$'
+            :days = '2026'
+            AND EXTRACT(YEAR FROM m.match_date)::integer <= 2026
+        )
+        OR (
+            :days != '2026'
+            AND :days ~ '^\d{4}$'
             AND EXTRACT(YEAR FROM m.match_date)::integer = :days::integer
         )
         OR (

@@ -21,6 +21,7 @@ WITH player_stats AS (
         matches m ON pms.match_id = m.id
     WHERE 
         pl.is_active = true
+        -- {{DATE_FILTER}}
     GROUP BY 
         pl.id, pl.name
 ),

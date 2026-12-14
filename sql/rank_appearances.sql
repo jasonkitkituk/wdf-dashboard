@@ -11,6 +11,7 @@ WITH player_app_stats AS (
     JOIN match_teams mt ON pms.match_id = mt.match_id AND pms.team_color = mt.team_color
     WHERE pl.is_active = true
       AND (%s::integer IS NULL OR m.pitch_aside = %s::integer)
+      -- {{DATE_FILTER}}
     GROUP BY pl.id, pl.name
     HAVING COUNT(pms.match_id) >= %s
 )

@@ -75,11 +75,10 @@
             transform: scale(0.98);
         }
 
-        /* 數據表格樣式與 Sticky Header 設定 */
         .wld-table-wrapper {
             width: 100%;
             overflow-x: auto;
-            max-height: 70vh; /* 💡 限制表格容器高度，滾動時觸發固定表頭 */
+            max-height: 70vh;
             background: #1e293b;
             border-radius: 10px;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
@@ -95,10 +94,10 @@
         }
 
         .wld-table th {
-            position: sticky; /* 💡 讓表頭固定 */
+            position: sticky;
             top: 0;
             z-index: 10;
-            background: #0f172a; /* 💡 確保滾動時底色不透明，遮擋下方文字 */
+            background: #0f172a;
             color: #38bdf8;
             padding: 12px 10px;
             border-bottom: 2px solid #334155;
@@ -125,7 +124,6 @@
             font-style: italic;
         }
 
-        /* 手機橫放或直放時自適應調整 */
         @media (max-width: 900px) {
             .wld-table {
                 min-width: 100% !important;
@@ -144,8 +142,6 @@
 
     <!-- 🎛️ 控制面板 -->
     <div class="wld-control-panel">
-        
-        <!-- 1. 賽制選擇 -->
         <div class="wld-control-group">
             <label><i class="fa-solid fa-filter"></i> A-side</label>
             <select id="wld-aside" class="wld-select">
@@ -155,7 +151,6 @@
             </select>
         </div>
 
-        <!-- 2. 主要排序 (1st Sort) -->
         <div class="wld-control-group">
             <label><i class="fa-solid fa-sort-amount-down"></i>Order by</label>
             <select id="wld-sort1" class="wld-select">
@@ -181,58 +176,15 @@
                 <option value="30">Last 30-day</option>
                 <option value="60">Last 60-day</option>
                 <option value="90">Last 90-day</option>
-                <option value="2025">Year 2025</option>
                 <option value="2026">Year 2026</option>
             </select>
         </div>
 
-        <!-- 3. 次要排序 (2nd Sort)
-        <div class="wld-control-group">
-            <label><i class="fa-solid fa-sort-amount-down-alt"></i> 2nd Order</label>
-            <select id="wld-sort2" class="wld-select">
-                <option value="player_name:asc" selected>Player Name (A → Z)</option>
-                <option value="win:desc">Win (High→Low)</option>
-                <option value="win_pct:desc">Win% (High→Low)</option>
-                <option value="unbeaten:desc">Unbeaten (High→Low)</option>
-                <option value="unbeaten_pct:desc">Unbeaten% (High→Low)</option>
-                <option value="draw:desc">Draw (High→Low)</option>
-                <option value="draw_pct:desc">Draw% (High→Low)</option>
-                <option value="lose:desc">Lose (High→Low)</option>
-                <option value="lose_pct:desc">Lose% (High→Low)</option>
-                <option value="point:desc" selected>Point (High→Low)</option>
-                <option value="avg_point:desc">Avg Point (High→Low)</option>
-                <option value="total:desc">Total (High→Low)</option>
-            </select>
-        </div>
-        -->
-        
-        <!-- 4. 第三排序 (3rd Sort)
-        <div class="wld-control-group">
-            <label><i class="fa-solid fa-sort-numeric-down-alt"></i> 3rd Order</label>
-            <select id="wld-sort3" class="wld-select">
-                <option value="player_name:asc" selected>Player Name (A → Z)</option>
-                <option value="win:desc">Win (High→Low)</option>
-                <option value="win_pct:desc">Win% (High→Low)</option>
-                <option value="unbeaten:desc">Unbeaten (High→Low)</option>
-                <option value="unbeaten_pct:desc">Unbeaten% (High→Low)</option>
-                <option value="draw:desc">Draw (High→Low)</option>
-                <option value="draw_pct:desc">Draw% (High→Low)</option>
-                <option value="lose:desc">Lose (High→Low)</option>
-                <option value="lose_pct:desc">Lose% (High→Low)</option>
-                <option value="point:desc" selected>Point (High→Low)</option>
-                <option value="avg_point:desc">Avg Point (High→Low)</option>
-                <option value="total:desc">Total (High→Low)</option>
-            </select>
-        </div>
-        -->
-
-        <!-- 5. 🔍 Submit 按鈕 -->
         <div class="wld-control-group">
             <button id="wld-submit-btn" class="wld-btn-submit" onclick="fetchWLDData()">
                 <i class="fa-solid fa-magnifying-glass"></i> 
             </button>
         </div>
-
     </div>
 
     <!-- 📊 數據表格 Display 區塊 -->
@@ -265,15 +217,32 @@
     </div>
 
     <div class="wld-note">
-        <i class="fa-solid fa-circle-info"></i> Threshold for 7-a-side is 3; Overall & 9-a-side are 6.
+        <i class="fa-solid fa-circle-info"></i> Threshold for 7-a-side is 3; Overall & 9-a-side are 6. Remark: Year 2026 includes 2025 matches.
     </div>
-
 </div>
 
 <script>
+    function populateWLDYearOptions(startYear = 2026, futureYearsAhead = 0) {
+        const select = document.getElementById('wld-days');
+        if (!select) return;
+
+        const maxYear = new Date().getFullYear() + futureYearsAhead;
+        const existingValues = new Set(Array.from(select.options).map(opt => opt.value));
+
+        for (let y = startYear; y <= maxYear; y++) {
+            const val = String(y);
+            if (!existingValues.has(val)) {
+                const option = document.createElement('option');
+                option.value = val;
+                option.textContent = `Year ${val}`;
+                select.appendChild(option);
+            }
+        }
+    }
+
     function fetchWLDData() {
         const aside = document.getElementById('wld-aside').value;
-        const days = document.getElementById('wld-days').value; // 💡 取得時間選單的值
+        const days = document.getElementById('wld-days').value;
         const sort1 = document.getElementById('wld-sort1').value;
         const tbody = document.getElementById('wld-table-body');
 
@@ -286,7 +255,6 @@
                 </td>
             </tr>`;
 
-        // 💡 將 &days=${days} 帶入 API 請求
         fetch(`/api/player-wld?aside=${aside}&sort1=${sort1}&days=${days}`)
             .then(response => response.json())
             .then(data => {
@@ -296,7 +264,7 @@
                 }
 
                 let html = '';
-                data.forEach((row, index) => {
+                data.forEach((row) => {
                     const formatVal = (val) => (val !== null && val !== undefined) ? val : '-';
                     const formatRatio = (val) => (val !== null && val !== undefined) ? Number(val).toFixed(2) + '%' : '-';
 
@@ -325,37 +293,13 @@
             });
     }
 
-    function populateYearOptions(startYear = 2025, futureYearsAhead = 0) {
-        const select = document.getElementById('wld-days');
-        if (!select) return;
-
-        const maxYear = new Date().getFullYear() + futureYearsAhead;
-        const existingValues = new Set(Array.from(select.options).map(opt => opt.value));
-
-        for (let y = startYear; y <= maxYear; y++) {
-            const val = String(y);
-            if (!existingValues.has(val)) {
-                const option = document.createElement('option');
-                option.value = val;
-                option.textContent = `Year ${val}`;
-                select.appendChild(option);
-            }
-        }
-    }
-
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
-            populateYearOptions(2025, 0);
+            populateWLDYearOptions(2026, 0);
             fetchWLDData();
         });
     } else {
-        populateYearOptions(2025, 0);
-        fetchWLDData();
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', fetchWLDData);
-    } else {
+        populateWLDYearOptions(2026, 0);
         fetchWLDData();
     }
 </script>

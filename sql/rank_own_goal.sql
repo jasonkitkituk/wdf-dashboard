@@ -1,4 +1,4 @@
--- sql/rank_own_goal.sql 臨時測試版
+-- sql/rank_own_goal.sql
 WITH player_owngoal_stats AS (
     SELECT 
         pl.id AS player_id,
@@ -10,8 +10,8 @@ WITH player_owngoal_stats AS (
     JOIN matches m ON pms.match_id = m.id
     WHERE pl.is_active = true
       AND (%s::integer IS NULL OR m.pitch_aside = %s::integer)
+      -- {{DATE_FILTER}}
     GROUP BY pl.id, pl.name
-    -- 💡 暫時拿掉 HAVING 限制，讓所有活躍球員都跑出來
 )
 SELECT 
     ROW_NUMBER() OVER (

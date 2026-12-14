@@ -2,12 +2,47 @@
 <section id="rank-top10" class="content-section" style="width: 100%; min-height: 400px; display: none;">
     
     <style>
-        /* 確保當 section 被加進 active 時能正確顯示 */
         #rank-top10.active {
             display: block !important;
         }
 
-        /* 專屬內部三欄容器 */
+        .rank-filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 10px 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .rank-filter-bar label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rank-days-select {
+            background: #ffffff;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .rank-days-select:focus {
+            border-color: #0284c7;
+        }
+
         .rank-custom-grid {
             display: flex !important;
             flex-wrap: nowrap !important; 
@@ -19,22 +54,21 @@
             -webkit-overflow-scrolling: touch; 
         }
 
-        /* 💡 白底英超官方風格卡片：乾淨白底、灰階層次、精緻卡片邊框 */
         .rank-card-box {
             width: 300px !important;      
             flex-shrink: 0 !important;     
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
-            border-top: 3px solid #0284c7 !important; /* 英超經典藍頂部條點綴 */
+            border-top: 3px solid #0284c7 !important;
             border-radius: 8px !important;
-            padding: 10px 12px !important; /* 💡 縮減內距 */
+            padding: 10px 12px !important;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
             box-sizing: border-box !important;
         }
 
         .rank-card-header {
             border-bottom: 1px solid #e2e8f0 !important;
-            padding-bottom: 4px !important; /* 💡 縮減上下空間 */
+            padding-bottom: 4px !important;
             margin-bottom: 6px !important;
         }
 
@@ -53,7 +87,6 @@
             color: #0284c7;
         }
 
-        /* 💡 子標題：極致緊湊 */
         .rank-sub-title {
             font-size: 0.8rem !important;
             color: #0284c7 !important;
@@ -68,7 +101,7 @@
             display: flex !important;
             justify-content: space-between !important;
             align-items: center !important;
-            padding: 3px 6px !important; /* 💡 縮減表頭上下空間 */
+            padding: 3px 6px !important;
             font-size: 0.68rem !important;
             color: #64748b !important;
             border-bottom: 1px solid #cbd5e1 !important;
@@ -80,14 +113,13 @@
             border-radius: 4px;
         }
 
-        /* 💡 數據橫列：大幅壓縮上下空間 (padding 3px) */
         .rank-row-item {
             display: flex !important;
             justify-content: space-between !important;
             align-items: center !important;
             background: #ffffff !important;
             border-bottom: 1px solid #f1f5f9 !important;
-            padding: 3px 6px !important; /* 💡 壓縮垂直高度，確保一頁看完 10 名 */
+            padding: 3px 6px !important;
             font-size: 0.8rem !important;
             margin-bottom: 2px !important;
             color: #1e293b !important;
@@ -95,7 +127,7 @@
         }
 
         .rank-row-item:hover {
-            background: #f0f9ff !important; /* 懸停淺藍色亮起 */
+            background: #f0f9ff !important;
         }
 
         .rank-note {
@@ -106,7 +138,6 @@
             text-align: center;
         }
 
-        /* ================= 📱 手機「橫放」專用優化 ================= */
         @media screen and (max-width: 900px) and (orientation: landscape) {
             .rank-custom-grid {
                 display: grid !important;
@@ -134,12 +165,19 @@
         </h2>
     </div>
 
+    <!-- 💡 年份 / 時間範圍篩選列 -->
+    <div class="rank-filter-bar">
+        <label for="rank-days"><i class="fa-solid fa-calendar-days"></i> Time Range</label>
+        <select id="rank-days" class="rank-days-select" onchange="fetchAllRankings()">
+            <option value="all" selected>All Time</option>
+            <option value="2026">Year 2026</option>
+        </select>
+    </div>
+
     <!-- AVERAGE POINT 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-globe"></i> OVERALL</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
             <div class="rank-sub-title">Average Point</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -153,9 +191,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
             <div class="rank-sub-title">Average Point</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -169,9 +205,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
             <div class="rank-sub-title">Average Point</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -185,123 +219,47 @@
         </div>
     </div>
 
-    <!-- 獨立三欄流式佈局 (靠左對齊，寬度 300px) -->
+    <!-- WIN 排行榜 -->
     <div class="rank-custom-grid">
-
-        <!-- 1. OVERALL WIN -->
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-globe"></i> OVERALL</h3>
-            </div>
-            
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
             <div class="rank-sub-title">Win</div>
-            
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
                 <span style="flex-grow: 1; padding-left: 6px;">Player</span>
                 <span style="width: 40px; text-align: center;">Win</span>
                 <span style="width: 45px; text-align: center;">Apps</span>
             </div>
-
-            <div class="rank-list-body">
-                {% if rank_overall and rank_overall|length > 0 %}
-                    {% for row in rank_overall %}
-                    <div class="rank-row-item">
-                        <span style="font-weight: 800; width: 35px; text-align: center; color: {% if loop.index == 1 %}#d97706{% elif loop.index == 2 %}#475569{% elif loop.index == 3 %}#b45309{% else %}#94a3b8{% endif %};">
-                            {{ row.rank }}
-                        </span>
-                        <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; font-weight: 600;" title="{{ row.player_name }}">
-                            {{ row.player_name }}
-                        </span>
-                        <span style="width: 40px; text-align: center; font-weight: 800; color: #16a34a;">
-                            {{ row.wins }}
-                        </span>
-                        <span style="width: 45px; text-align: center; color: #64748b;">
-                            {{ row.appearances }}
-                        </span>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">尚無數據</div>
-                {% endif %}
+            <div class="rank-list-body" id="win-rank-overall">
+                <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">載入中...</div>
             </div>
         </div>
 
-        <!-- 2. 9-A-SIDE WIN -->
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3>
-            </div>
-            
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
             <div class="rank-sub-title">Win</div>
-
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
                 <span style="flex-grow: 1; padding-left: 6px;">Player</span>
                 <span style="width: 40px; text-align: center;">Win</span>
                 <span style="width: 45px; text-align: center;">Apps</span>
             </div>
-
-            <div class="rank-list-body">
-                {% if rank_9side and rank_9side|length > 0 %}
-                    {% for row in rank_9side %}
-                    <div class="rank-row-item">
-                        <span style="font-weight: 800; width: 35px; text-align: center; color: {% if loop.index == 1 %}#d97706{% elif loop.index == 2 %}#475569{% elif loop.index == 3 %}#b45309{% else %}#94a3b8{% endif %};">
-                            {{ row.rank }}
-                        </span>
-                        <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; font-weight: 600;" title="{{ row.player_name }}">
-                            {{ row.player_name }}
-                        </span>
-                        <span style="width: 40px; text-align: center; font-weight: 800; color: #16a34a;">
-                            {{ row.wins }}
-                        </span>
-                        <span style="width: 45px; text-align: center; color: #64748b;">
-                            {{ row.appearances }}
-                        </span>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">尚無數據</div>
-                {% endif %}
+            <div class="rank-list-body" id="win-rank-9side">
+                <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">載入中...</div>
             </div>
         </div>
 
-        <!-- 3. 7-A-SIDE WIN -->
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3>
-            </div>
-            
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
             <div class="rank-sub-title">Win</div>
-
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
                 <span style="flex-grow: 1; padding-left: 6px;">Player</span>
                 <span style="width: 40px; text-align: center;">Win</span>
                 <span style="width: 45px; text-align: center;">Apps</span>
             </div>
-
-            <div class="rank-list-body">
-                {% if rank_7side and rank_7side|length > 0 %}
-                    {% for row in rank_7side %}
-                    <div class="rank-row-item">
-                        <span style="font-weight: 800; width: 35px; text-align: center; color: {% if loop.index == 1 %}#d97706{% elif loop.index == 2 %}#475569{% elif loop.index == 3 %}#b45309{% else %}#94a3b8{% endif %};">
-                            {{ row.rank }}
-                        </span>
-                        <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; font-weight: 600;" title="{{ row.player_name }}">
-                            {{ row.player_name }}
-                        </span>
-                        <span style="width: 40px; text-align: center; font-weight: 800; color: #16a34a;">
-                            {{ row.wins }}
-                        </span>
-                        <span style="width: 45px; text-align: center; color: #64748b;">
-                            {{ row.appearances }}
-                        </span>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">尚無數據</div>
-                {% endif %}
+            <div class="rank-list-body" id="win-rank-7side">
+                <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">載入中...</div>
             </div>
         </div>
     </div>
@@ -309,9 +267,7 @@
     <!-- WIN% 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-globe"></i> OVERALL</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
             <div class="rank-sub-title">Win%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -319,34 +275,13 @@
                 <span style="width: 55px; text-align: center;">Win%</span>
                 <span style="width: 40px; text-align: center;">Apps</span>
             </div>
-            <div class="rank-list-body">
-                {% if winpct_overall and winpct_overall|length > 0 %}
-                    {% for row in winpct_overall %}
-                    <div class="rank-row-item">
-                        <span style="font-weight: 800; width: 35px; text-align: center; color: {% if loop.index == 1 %}#d97706{% elif loop.index == 2 %}#475569{% elif loop.index == 3 %}#b45309{% else %}#94a3b8{% endif %};">
-                            {{ row.rank }}
-                        </span>
-                        <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; font-weight: 600;" title="{{ row.player_name }}">
-                            {{ row.player_name }}
-                        </span>
-                        <span style="width: 55px; text-align: center; font-weight: 800; color: #0284c7;">
-                            {{ "%.2f"|format(row.win_pct) }}%
-                        </span>
-                        <span style="width: 40px; text-align: center; color: #64748b;">
-                            {{ row.appearances }}
-                        </span>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">尚無數據 (需至少參與6場)</div>
-                {% endif %}
+            <div class="rank-list-body" id="winpct-rank-overall">
+                <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">載入中...</div>
             </div>
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
             <div class="rank-sub-title">Win%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -354,34 +289,13 @@
                 <span style="width: 55px; text-align: center;">Win%</span>
                 <span style="width: 40px; text-align: center;">Apps</span>
             </div>
-            <div class="rank-list-body">
-                {% if winpct_9side and winpct_9side|length > 0 %}
-                    {% for row in winpct_9side %}
-                    <div class="rank-row-item">
-                        <span style="font-weight: 800; width: 35px; text-align: center; color: {% if loop.index == 1 %}#d97706{% elif loop.index == 2 %}#475569{% elif loop.index == 3 %}#b45309{% else %}#94a3b8{% endif %};">
-                            {{ row.rank }}
-                        </span>
-                        <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; font-weight: 600;" title="{{ row.player_name }}">
-                            {{ row.player_name }}
-                        </span>
-                        <span style="width: 55px; text-align: center; font-weight: 800; color: #0284c7;">
-                            {{ "%.2f"|format(row.win_pct) }}%
-                        </span>
-                        <span style="width: 40px; text-align: center; color: #64748b;">
-                            {{ row.appearances }}
-                        </span>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">尚無數據 (需至少參與6場)</div>
-                {% endif %}
+            <div class="rank-list-body" id="winpct-rank-9side">
+                <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">載入中...</div>
             </div>
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
             <div class="rank-sub-title">Win%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -389,27 +303,8 @@
                 <span style="width: 55px; text-align: center;">Win%</span>
                 <span style="width: 40px; text-align: center;">Apps</span>
             </div>
-            <div class="rank-list-body">
-                {% if winpct_7side and winpct_7side|length > 0 %}
-                    {% for row in winpct_7side %}
-                    <div class="rank-row-item">
-                        <span style="font-weight: 800; width: 35px; text-align: center; color: {% if loop.index == 1 %}#d97706{% elif loop.index == 2 %}#475569{% elif loop.index == 3 %}#b45309{% else %}#94a3b8{% endif %};">
-                            {{ row.rank }}
-                        </span>
-                        <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; font-weight: 600;" title="{{ row.player_name }}">
-                            {{ row.player_name }}
-                        </span>
-                        <span style="width: 55px; text-align: center; font-weight: 800; color: #0284c7;">
-                            {{ "%.2f"|format(row.win_pct) }}%
-                        </span>
-                        <span style="width: 40px; text-align: center; color: #64748b;">
-                            {{ row.appearances }}
-                        </span>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">尚無數據 (需至少參與6場)</div>
-                {% endif %}
+            <div class="rank-list-body" id="winpct-rank-7side">
+                <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">載入中...</div>
             </div>
         </div>
     </div>
@@ -417,9 +312,7 @@
     <!-- GOAL 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-globe"></i> OVERALL</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
             <div class="rank-sub-title">Goal</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -433,9 +326,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
             <div class="rank-sub-title">Goal</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -449,9 +340,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
             <div class="rank-sub-title">Goal</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -468,9 +357,7 @@
     <!-- GOAL% 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-globe"></i> OVERALL</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
             <div class="rank-sub-title">Goal%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -484,9 +371,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
             <div class="rank-sub-title">Goal%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -500,9 +385,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
             <div class="rank-sub-title">Goal%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -516,18 +399,16 @@
         </div>
     </div>
 
-    <!-- UNBEATEN% 排行榜 (💡 5 欄位：Rank, Player, UnB%, W, D) -->
+    <!-- UNBEATEN% 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-globe"></i> OVERALL</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
             <div class="rank-sub-title">Unbeaten%</div>
             <div class="rank-table-header">
                 <span style="width: 22px; text-align: center;">#</span>
                 <span style="flex-grow: 1; padding-left: 3px;">Player</span>
-                <span style="width: 60px; text-align: Left;">UnB%</span>
-                <span style="width: 30px; text-align: Left;">W</span>
+                <span style="width: 60px; text-align: left;">UnB%</span>
+                <span style="width: 30px; text-align: left;">W</span>
                 <span style="width: 25px; text-align: center;">D</span>
             </div>
             <div class="rank-list-body" id="unbeatenpct-rank-overall">
@@ -536,15 +417,13 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
             <div class="rank-sub-title">Unbeaten%</div>
             <div class="rank-table-header">
                 <span style="width: 22px; text-align: center;">#</span>
                 <span style="flex-grow: 1; padding-left: 3px;">Player</span>
-                <span style="width: 60px; text-align: Left;">UnB%</span>
-                <span style="width: 30px; text-align: Left;">W</span>
+                <span style="width: 60px; text-align: left;">UnB%</span>
+                <span style="width: 30px; text-align: left;">W</span>
                 <span style="width: 25px; text-align: center;">D</span>
             </div>
             <div class="rank-list-body" id="unbeatenpct-rank-9side">
@@ -553,15 +432,13 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
             <div class="rank-sub-title">Unbeaten%</div>
             <div class="rank-table-header">
                 <span style="width: 22px; text-align: center;">#</span>
                 <span style="flex-grow: 1; padding-left: 3px;">Player</span>
-                <span style="width: 60px; text-align: Left;">UnB%</span>
-                <span style="width: 30px; text-align: Left;">W</span>
+                <span style="width: 60px; text-align: left;">UnB%</span>
+                <span style="width: 30px; text-align: left;">W</span>
                 <span style="width: 25px; text-align: center;">D</span>
             </div>
             <div class="rank-list-body" id="unbeatenpct-rank-7side">
@@ -573,9 +450,7 @@
     <!-- ASSIST 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-globe"></i> OVERALL</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
             <div class="rank-sub-title">Assist</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -589,9 +464,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
             <div class="rank-sub-title">Assist</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -605,9 +478,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
             <div class="rank-sub-title">Assist</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -624,9 +495,7 @@
     <!-- ASSIST% 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-globe"></i> OVERALL</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
             <div class="rank-sub-title">Assist%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -640,9 +509,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
             <div class="rank-sub-title">Assist%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -656,9 +523,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
             <div class="rank-sub-title">Assist%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -675,9 +540,7 @@
     <!-- G+A 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-globe"></i> OVERALL</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
             <div class="rank-sub-title">Goal+Assist</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -691,9 +554,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
             <div class="rank-sub-title">Goal+Assist</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -707,9 +568,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
             <div class="rank-sub-title">Goal+Assist</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -726,9 +585,7 @@
     <!-- G+A% 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-globe"></i> OVERALL</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
             <div class="rank-sub-title">Goal+Assist%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -742,9 +599,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
             <div class="rank-sub-title">Goal+Assist%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -758,9 +613,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
             <div class="rank-sub-title">Goal+Assist%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -777,9 +630,7 @@
     <!-- GC% 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-globe"></i> OVERALL</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
             <div class="rank-sub-title">Goals Conceded %</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -793,9 +644,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
             <div class="rank-sub-title">Goals Conceded %</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -809,9 +658,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
             <div class="rank-sub-title">Goals Conceded %</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -828,9 +675,7 @@
     <!-- APPEARANCES 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-globe"></i> OVERALL</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
             <div class="rank-sub-title">Appearances</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -844,9 +689,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
             <div class="rank-sub-title">Appearances</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -860,9 +703,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
             <div class="rank-sub-title">Appearances</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -879,9 +720,7 @@
     <!-- CLEAN SHEET 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-globe"></i> OVERALL</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
             <div class="rank-sub-title">Clean Sheet</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -895,9 +734,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
             <div class="rank-sub-title">Clean Sheet</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -911,9 +748,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
             <div class="rank-sub-title">Clean Sheet</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -930,9 +765,7 @@
     <!-- OWN GOAL 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-globe"></i> OVERALL</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
             <div class="rank-sub-title">Own Goal</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -946,9 +779,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
             <div class="rank-sub-title">Own Goal</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -962,9 +793,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header">
-                <h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3>
-            </div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
             <div class="rank-sub-title">Own Goal</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -979,16 +808,39 @@
     </div>
 
     <div class="rank-note">
-        <i class="fa-solid fa-circle-info"></i> Threshold for 7-a-side is 3; Overall & 9-a-side are 6.
+        <i class="fa-solid fa-circle-info"></i> Threshold for 7-a-side is 3; Overall & 9-a-side are 6. Remark: Year 2026 includes 2025 matches.
     </div>
 
     <script>
+    function getRankDays() {
+        const el = document.getElementById('rank-days');
+        return el ? el.value : 'all';
+    }
+
+    function populateRankYearOptions(startYear = 2026, futureYearsAhead = 0) {
+        const select = document.getElementById('rank-days');
+        if (!select) return;
+
+        const maxYear = new Date().getFullYear() + futureYearsAhead;
+        const existingValues = new Set(Array.from(select.options).map(opt => opt.value));
+
+        for (let y = startYear; y <= maxYear; y++) {
+            const val = String(y);
+            if (!existingValues.has(val)) {
+                const option = document.createElement('option');
+                option.value = val;
+                option.textContent = `Year ${val}`;
+                select.appendChild(option);
+            }
+        }
+    }
+
     function renderGenericRankTable(elementId, rows, valueKey, valueColor = '#0284c7', isPct = false) {
         const container = document.getElementById(elementId);
         if (!container) return;
 
         if (!rows || rows.length === 0) {
-            container.innerHTML = `<div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">尚無數據 </div>`;
+            container.innerHTML = `<div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">尚無數據</div>`;
             return;
         }
 
@@ -996,9 +848,9 @@
         rows.forEach((row, index) => {
             const rankNum = index + 1;
             let rankColor = '#94a3b8';
-            if (rankNum === 1) rankColor = '#d97706';      /* 金色 */
-            else if (rankNum === 2) rankColor = '#475569'; /* 銀色 */
-            else if (rankNum === 3) rankColor = '#b45309'; /* 銅色 */
+            if (rankNum === 1) rankColor = '#d97706';
+            else if (rankNum === 2) rankColor = '#475569';
+            else if (rankNum === 3) rankColor = '#b45309';
 
             let valDisplay = row[valueKey];
             if (isPct) valDisplay = Number(valDisplay).toFixed(2) + '%';
@@ -1008,25 +860,16 @@
 
             html += `
                 <div class="rank-row-item">
-                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">
-                        ${row.rank}
-                    </span>
-                    <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; font-weight: 600;" title="${row.player_name}">
-                        ${row.player_name}
-                    </span>
-                    <span style="width: 50px; text-align: center; font-weight: 800; color: ${valueColor};">
-                        ${valDisplay}
-                    </span>
-                    <span style="width: 40px; text-align: center; color: #64748b;">
-                        ${subValDisplay}
-                    </span>
+                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">${row.rank}</span>
+                    <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; font-weight: 600;" title="${row.player_name}">${row.player_name}</span>
+                    <span style="width: 50px; text-align: center; font-weight: 800; color: ${valueColor};">${valDisplay}</span>
+                    <span style="width: 40px; text-align: center; color: #64748b;">${subValDisplay}</span>
                 </div>
             `;
         });
         container.innerHTML = html;
     }
 
-    /* 💡 專為 Unbeaten% 打造的 5 欄位專屬渲染函式（正確對應 row.wins 與 row.draws） */
     function renderUnbeatenTable(elementId, rows) {
         const container = document.getElementById(elementId);
         if (!container) return;
@@ -1040,36 +883,25 @@
         rows.forEach((row, index) => {
             const rankNum = index + 1;
             let rankColor = '#94a3b8';
-            if (rankNum === 1) rankColor = '#d97706';      /* 金色 */
-            else if (rankNum === 2) rankColor = '#475569'; /* 銀色 */
-            else if (rankNum === 3) rankColor = '#b45309'; /* 銅色 */
+            if (rankNum === 1) rankColor = '#d97706';
+            else if (rankNum === 2) rankColor = '#475569';
+            else if (rankNum === 3) rankColor = '#b45309';
 
             let valDisplay = Number(row.unbeaten_pct).toFixed(2) + '%';
 
             html += `
                 <div class="rank-row-item">
-                    <span style="font-weight: 800; width: 22px; text-align: center; color: ${rankColor};">
-                        ${row.rank}
-                    </span>
-                    <span style="flex-grow: 1; padding-left: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90px; font-weight: 600;" title="${row.player_name}">
-                        ${row.player_name}
-                    </span>
-                    <span style="width: 40px; text-align: center; font-weight: 800; color: #0284c7;">
-                        ${valDisplay}
-                    </span>
-                    <span style="width: 25px; text-align: center; color: #16a34a; font-weight: 700;">
-                        ${row.wins}
-                    </span>
-                    <span style="width: 25px; text-align: center; color: #d97706; font-weight: 700;">
-                        ${row.draws}
-                    </span>
+                    <span style="font-weight: 800; width: 22px; text-align: center; color: ${rankColor};">${row.rank}</span>
+                    <span style="flex-grow: 1; padding-left: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90px; font-weight: 600;" title="${row.player_name}">${row.player_name}</span>
+                    <span style="width: 40px; text-align: center; font-weight: 800; color: #0284c7;">${valDisplay}</span>
+                    <span style="width: 25px; text-align: center; color: #16a34a; font-weight: 700;">${row.wins}</span>
+                    <span style="width: 25px; text-align: center; color: #d97706; font-weight: 700;">${row.draws}</span>
                 </div>
             `;
         });
         container.innerHTML = html;
     }
 
-    /* 💡 專為 Assist 排行榜打造的專屬渲染函式：第四欄顯示場均 Ast% */
     function renderAssistRankTable(elementId, rows) {
         const container = document.getElementById(elementId);
         if (!container) return;
@@ -1087,36 +919,24 @@
             else if (rankNum === 2) rankColor = '#475569';
             else if (rankNum === 3) rankColor = '#b45309';
 
-            /* 第三欄：Assist 總數量 (專用欄位名稱以 row.assists 或 row.ast 為主) */
             let astTotal = row.assists !== undefined ? row.assists : (row.ast !== undefined ? row.ast : 0);
-
-            /* 第四欄：場均 Ast% (優先取 SQL 回傳的 assist_pct / ast_pct，若無則用 astTotal / appearances 計算) */
             let astPct = row.assist_pct !== undefined ? row.assist_pct : row.ast_pct;
-            let astPctDisplay = astPct !== undefined 
-                ? Number(astPct).toFixed(2) + '%' 
+            let astPctDisplay = astPct !== undefined
+                ? Number(astPct).toFixed(2) + '%'
                 : (row.appearances ? (Number(astTotal) / row.appearances).toFixed(2) + '%' : '0.00%');
 
             html += `
                 <div class="rank-row-item">
-                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">
-                        ${row.rank}
-                    </span>
-                    <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; font-weight: 600;" title="${row.player_name}">
-                        ${row.player_name}
-                    </span>
-                    <span style="width: 40px; text-align: center; font-weight: 800; color: #16a34a;">
-                        ${astTotal}
-                    </span>
-                    <span style="width: 50px; text-align: center; color: #0284c7; font-weight: 700;">
-                        ${astPctDisplay}
-                    </span>
+                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">${row.rank}</span>
+                    <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; font-weight: 600;" title="${row.player_name}">${row.player_name}</span>
+                    <span style="width: 40px; text-align: center; font-weight: 800; color: #16a34a;">${astTotal}</span>
+                    <span style="width: 50px; text-align: center; color: #0284c7; font-weight: 700;">${astPctDisplay}</span>
                 </div>
             `;
         });
         container.innerHTML = html;
     }
 
-    /* 💡 專為 Goal+Assist (G+A) 排行榜打造的專屬渲染函式：第四欄顯示場均 G+A% */
     function renderGARankTable(elementId, rows) {
         const container = document.getElementById(elementId);
         if (!container) return;
@@ -1134,33 +954,21 @@
             else if (rankNum === 2) rankColor = '#475569';
             else if (rankNum === 3) rankColor = '#b45309';
 
-            /* 第三欄：G+A 總數量 */
             let gaTotal = row.ga;
-
-            /* 第四欄：場均 G+A% */
             let gaPctDisplay = row.ga_pct !== undefined ? Number(row.ga_pct).toFixed(2) + '%' : (row.appearances ? (Number(gaTotal) / row.appearances).toFixed(2) + '%' : '0.00%');
 
             html += `
                 <div class="rank-row-item">
-                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">
-                        ${row.rank}
-                    </span>
-                    <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; font-weight: 600;" title="${row.player_name}">
-                        ${row.player_name}
-                    </span>
-                    <span style="width: 40px; text-align: center; font-weight: 800; color: #16a34a;">
-                        ${gaTotal}
-                    </span>
-                    <span style="width: 50px; text-align: center; color: #0284c7; font-weight: 700;">
-                        ${gaPctDisplay}
-                    </span>
+                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">${row.rank}</span>
+                    <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; font-weight: 600;" title="${row.player_name}">${row.player_name}</span>
+                    <span style="width: 40px; text-align: center; font-weight: 800; color: #16a34a;">${gaTotal}</span>
+                    <span style="width: 50px; text-align: center; color: #0284c7; font-weight: 700;">${gaPctDisplay}</span>
                 </div>
             `;
         });
         container.innerHTML = html;
     }
 
-    /* 💡 專為 Goal+Assist% (gapct) 打造的強固型渲染函式 */
     function renderGAPctTable(elementId, rows) {
         const container = document.getElementById(elementId);
         if (!container) return;
@@ -1179,7 +987,6 @@
             else if (rankNum === 3) rankColor = '#b45309';
 
             let rawPct = row.ga_pct !== undefined ? row.ga_pct : (row.gapct !== undefined ? row.gapct : null);
-            
             if (rawPct === null && row.ga !== undefined && row.appearances && row.appearances > 0) {
                 rawPct = (Number(row.ga) / Number(row.appearances)) * 100;
             }
@@ -1189,26 +996,41 @@
 
             html += `
                 <div class="rank-row-item">
-                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">
-                        ${row.rank}
-                    </span>
-                    <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; font-weight: 600;" title="${row.player_name || row.name}">
-                        ${row.player_name || row.name}
-                    </span>
-                    <span style="width: 50px; text-align: center; font-weight: 800; color: #0284c7;">
-                        ${valDisplay}
-                    </span>
-                    <span style="width: 40px; text-align: center; color: #64748b;">
-                        ${appsDisplay}
-                    </span>
+                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">${row.rank}</span>
+                    <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; font-weight: 600;" title="${row.player_name || row.name}">${row.player_name || row.name}</span>
+                    <span style="width: 50px; text-align: center; font-weight: 800; color: #0284c7;">${valDisplay}</span>
+                    <span style="width: 40px; text-align: center; color: #64748b;">${appsDisplay}</span>
                 </div>
             `;
         });
         container.innerHTML = html;
     }
 
+    function fetchAllWinRanks() {
+        const days = getRankDays();
+        fetch(`/api/rank-wins-all?days=${days}`)
+            .then(res => res.json())
+            .then(data => {
+                renderGenericRankTable('win-rank-overall', data.overall, 'wins', '#16a34a');
+                renderGenericRankTable('win-rank-9side', data.nine_side, 'wins', '#16a34a');
+                renderGenericRankTable('win-rank-7side', data.seven_side, 'wins', '#16a34a');
+            });
+    }
+
+    function fetchAllWinPctRanks() {
+        const days = getRankDays();
+        fetch(`/api/rank-winpct-all?days=${days}`)
+            .then(res => res.json())
+            .then(data => {
+                renderGenericRankTable('winpct-rank-overall', data.overall, 'win_pct', '#0284c7', true);
+                renderGenericRankTable('winpct-rank-9side', data.nine_side, 'win_pct', '#0284c7', true);
+                renderGenericRankTable('winpct-rank-7side', data.seven_side, 'win_pct', '#0284c7', true);
+            });
+    }
+
     function fetchAllGoalRanks() {
-        fetch('/api/rank-goals-all')
+        const days = getRankDays();
+        fetch(`/api/rank-goals-all?days=${days}`)
             .then(res => res.json())
             .then(data => {
                 renderGenericRankTable('goal-rank-overall', data.overall, 'goal', '#16a34a');
@@ -1218,7 +1040,8 @@
     }
 
     function fetchAllGoalPctRanks() {
-        fetch('/api/rank-goalpct-all')
+        const days = getRankDays();
+        fetch(`/api/rank-goalpct-all?days=${days}`)
             .then(res => res.json())
             .then(data => {
                 renderGenericRankTable('goalpct-rank-overall', data.overall, 'goal_pct', '#0284c7');
@@ -1228,7 +1051,8 @@
     }
 
     function fetchAllUnbeatenPctRanks() {
-        fetch('/api/rank-unbeatenpct-all')
+        const days = getRankDays();
+        fetch(`/api/rank-unbeatenpct-all?days=${days}`)
             .then(res => res.json())
             .then(data => {
                 renderUnbeatenTable('unbeatenpct-rank-overall', data.overall);
@@ -1238,10 +1062,10 @@
     }
 
     function fetchAllAssistRanks() {
-        fetch('/api/rank-assists-all')
+        const days = getRankDays();
+        fetch(`/api/rank-assists-all?days=${days}`)
             .then(res => res.json())
             .then(data => {
-                /* 💡 改用專屬的 renderAssistRankTable 來正確呈現 Assist 總量與 Ast% (場均助攻%) */
                 renderAssistRankTable('assist-rank-overall', data.overall);
                 renderAssistRankTable('assist-rank-9side', data.nine_side);
                 renderAssistRankTable('assist-rank-7side', data.seven_side);
@@ -1249,7 +1073,8 @@
     }
 
     function fetchAllAssistPctRanks() {
-        fetch('/api/rank-assistpct-all')
+        const days = getRankDays();
+        fetch(`/api/rank-assistpct-all?days=${days}`)
             .then(res => res.json())
             .then(data => {
                 renderGenericRankTable('assistpct-rank-overall', data.overall, 'assist_pct', '#0284c7');
@@ -1259,7 +1084,8 @@
     }
 
     function fetchAllGARanks() {
-        fetch('/api/rank-ga-all')
+        const days = getRankDays();
+        fetch(`/api/rank-ga-all?days=${days}`)
             .then(res => res.json())
             .then(data => {
                 renderGARankTable('ga-rank-overall', data.overall);
@@ -1269,10 +1095,10 @@
     }
 
     function fetchAllGAPctRanks() {
-        fetch('/api/rank-gapct-all')
+        const days = getRankDays();
+        fetch(`/api/rank-gapct-all?days=${days}`)
             .then(res => res.json())
             .then(data => {
-                /* 💡 統一改用 renderGAPctTable 進行渲染，完美支援所有欄位與防呆 */
                 renderGAPctTable('gapct-rank-overall', data.overall);
                 renderGAPctTable('gapct-rank-9side', data.nine_side);
                 renderGAPctTable('gapct-rank-7side', data.seven_side);
@@ -1280,7 +1106,8 @@
     }
 
     function fetchAllGCPctRanks() {
-        fetch('/api/rank-gcpct-all')
+        const days = getRankDays();
+        fetch(`/api/rank-gcpct-all?days=${days}`)
             .then(res => res.json())
             .then(data => {
                 renderGenericRankTable('gcpct-rank-overall', data.overall, 'gc_pct', '#dc2626');
@@ -1290,7 +1117,8 @@
     }
 
     function fetchAllAppearancesRanks() {
-        fetch('/api/rank-appearances-all')
+        const days = getRankDays();
+        fetch(`/api/rank-appearances-all?days=${days}`)
             .then(res => res.json())
             .then(data => {
                 renderGenericRankTable('app-rank-overall', data.overall, 'appearances', '#0284c7');
@@ -1300,10 +1128,10 @@
     }
 
     function fetchAllCleanSheetRanks() {
-        fetch('/api/rank-cleansheet-all')
+        const days = getRankDays();
+        fetch(`/api/rank-cleansheet-all?days=${days}`)
             .then(res => res.json())
             .then(data => {
-                // 使用共用的 renderGenericRankTable，數值欄位為 'clean_sheets'，顏色用象徵防守零封的經典藍綠色 (#0d9488)
                 renderGenericRankTable('cleansheet-rank-overall', data.overall, 'clean_sheets', '#0d9488');
                 renderGenericRankTable('cleansheet-rank-9side', data.nine_side, 'clean_sheets', '#0d9488');
                 renderGenericRankTable('cleansheet-rank-7side', data.seven_side, 'clean_sheets', '#0d9488');
@@ -1311,10 +1139,10 @@
     }
 
     function fetchAllOwnGoalRanks() {
-        fetch('/api/rank-owngoals-all')
+        const days = getRankDays();
+        fetch(`/api/rank-owngoals-all?days=${days}`)
             .then(res => res.json())
             .then(data => {
-                // 使用共用的 renderGenericRankTable，數值取 'own_goals'，顏色用醒目的紅色 '#dc2626'
                 renderGenericRankTable('owngoal-rank-overall', data.overall, 'own_goals', '#dc2626');
                 renderGenericRankTable('owngoal-rank-9side', data.nine_side, 'own_goals', '#dc2626');
                 renderGenericRankTable('owngoal-rank-7side', data.seven_side, 'own_goals', '#dc2626');
@@ -1322,7 +1150,8 @@
     }
 
     function fetchAllAvgPointRanks() {
-        fetch('/api/rank-avgpoint-all')
+        const days = getRankDays();
+        fetch(`/api/rank-avgpoint-all?days=${days}`)
             .then(res => res.json())
             .then(data => {
                 renderGenericRankTable('avgpoint-rank-overall', data.overall, 'avg_point', '#0284c7');
@@ -1331,7 +1160,9 @@
             });
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    function fetchAllRankings() {
+        fetchAllWinRanks();
+        fetchAllWinPctRanks();
         fetchAllGoalRanks();
         fetchAllGoalPctRanks();
         fetchAllUnbeatenPctRanks();
@@ -1342,10 +1173,13 @@
         fetchAllGCPctRanks();
         fetchAllAppearancesRanks();
         fetchAllOwnGoalRanks();
-        fetchAllCleanSheetRanks(); // 💡 加上這一行
+        fetchAllCleanSheetRanks();
         fetchAllAvgPointRanks();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        populateRankYearOptions(2026, 0);
+        fetchAllRankings();
     });
-
-
     </script>
 </section>

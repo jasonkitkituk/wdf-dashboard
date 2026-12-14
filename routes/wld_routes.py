@@ -14,7 +14,7 @@ wld_bp = Blueprint('wld_bp', __name__)
 def api_player_wld():
     aside = request.args.get('aside', 'all')
     sort1 = request.args.get('sort1', 'point:desc')
-    days = request.args.get('days', 'all')  # 💡 接收時間篩選參數 (all, 30, 60, 90 或 4 位數年份如 2025, 2026)
+    days = request.args.get('days', 'all')
 
     allowed_columns = {
         'player_name': 'pl.name',
@@ -48,12 +48,14 @@ def api_player_wld():
         aside_condition = "AND m.pitch_aside = %s"
         query_params.append(int(aside))
 
-    # 💡 處理時間條件篩選（支援天數或 4 位數年份，例如 2025、2026、2027）
+    # 💡 處理時間條件篩選：Year 2026 合併包含 2025 年賽事；其餘 4 位數年份依年份精準篩選
     date_condition = ""
     if days in ['30', '60', '90']:
         limit_date = datetime.now().date() - timedelta(days=int(days))
         date_condition = "AND m.match_date >= %s"
         query_params.append(limit_date)
+    elif days == '2026':
+        date_condition = "AND EXTRACT(YEAR FROM m.match_date)::int <= 2026"
     elif days and days.isdigit() and len(days) == 4:
         date_condition = "AND EXTRACT(YEAR FROM m.match_date)::int = %s"
         query_params.append(int(days))
