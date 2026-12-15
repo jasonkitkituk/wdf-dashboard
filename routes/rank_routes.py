@@ -6,7 +6,9 @@ import os
 from routes.db import get_db_connection
 
 rank_bp = Blueprint('rank_bp', __name__)
-
+threshold_overall = 10
+threshold_9side = 10
+threshold_7side = 3
 
 def load_sql_query(filename):
     path = os.path.join('sql', filename)
@@ -67,13 +69,13 @@ def api_rank_goals_all():
         cursor = conn.cursor()
         sql_query = apply_date_filter(load_sql_query('rank_goals.sql'), days)
 
-        cursor.execute(sql_query, (None, None, 6))
+        cursor.execute(sql_query, (None, None, threshold_overall))
         rank_overall = cursor.fetchall()
 
-        cursor.execute(sql_query, (9, 9, 6))
+        cursor.execute(sql_query, (9, 9, threshold_9side))
         rank_9side = cursor.fetchall()
 
-        cursor.execute(sql_query, (7, 7, 3))
+        cursor.execute(sql_query, (7, 7, threshold_7side))
         rank_7side = cursor.fetchall()
 
         cursor.close()
@@ -97,13 +99,13 @@ def api_rank_winpct_all():
         cursor = conn.cursor()
         sql_query = apply_date_filter(load_sql_query('rank_win_pct.sql'), days)
 
-        cursor.execute(sql_query, (None, None, 6))
+        cursor.execute(sql_query, (None, None, threshold_overall))
         winpct_overall = cursor.fetchall()
 
-        cursor.execute(sql_query, (9, 9, 6))
+        cursor.execute(sql_query, (9, 9, threshold_9side))
         winpct_9side = cursor.fetchall()
 
-        cursor.execute(sql_query, (7, 7, 3))
+        cursor.execute(sql_query, (7, 7, threshold_7side))
         winpct_7side = cursor.fetchall()
 
         cursor.close()
@@ -127,13 +129,13 @@ def api_rank_goalpct_all():
         cursor = conn.cursor()
         sql_query = apply_date_filter(load_sql_query('rank_goal_pct.sql'), days)
 
-        cursor.execute(sql_query, (None, None, 6))
+        cursor.execute(sql_query, (None, None, threshold_overall))
         goalpct_overall = cursor.fetchall()
 
-        cursor.execute(sql_query, (9, 9, 6))
+        cursor.execute(sql_query, (9, 9, threshold_9side))
         goalpct_9side = cursor.fetchall()
 
-        cursor.execute(sql_query, (7, 7, 3))
+        cursor.execute(sql_query, (7, 7, threshold_7side))
         goalpct_7side = cursor.fetchall()
 
         cursor.close()
@@ -157,13 +159,13 @@ def api_rank_unbeatenpct_all():
         cursor = conn.cursor()
         sql_query = apply_date_filter(load_sql_query('rank_unbeaten_pct.sql'), days)
 
-        cursor.execute(sql_query, (None, None, 6))
+        cursor.execute(sql_query, (None, None, threshold_overall))
         unbeatenpct_overall = cursor.fetchall()
 
-        cursor.execute(sql_query, (9, 9, 6))
+        cursor.execute(sql_query, (9, 9, threshold_9side))
         unbeatenpct_9side = cursor.fetchall()
 
-        cursor.execute(sql_query, (7, 7, 3))
+        cursor.execute(sql_query, (7, 7, threshold_7side))
         unbeatenpct_7side = cursor.fetchall()
 
         cursor.close()
@@ -187,13 +189,13 @@ def api_rank_assists_all():
         cursor = conn.cursor()
         sql_query = apply_date_filter(load_sql_query('rank_assist.sql'), days)
 
-        cursor.execute(sql_query, (None, None, 6))
+        cursor.execute(sql_query, (None, None, threshold_overall))
         assists_overall = cursor.fetchall()
 
-        cursor.execute(sql_query, (9, 9, 6))
+        cursor.execute(sql_query, (9, 9, threshold_9side))
         assists_9side = cursor.fetchall()
 
-        cursor.execute(sql_query, (7, 7, 3))
+        cursor.execute(sql_query, (7, 7, threshold_7side))
         assists_7side = cursor.fetchall()
 
         cursor.close()
@@ -217,13 +219,13 @@ def api_rank_assistpct_all():
         cursor = conn.cursor()
         sql_query = apply_date_filter(load_sql_query('rank_assist_pct.sql'), days)
 
-        cursor.execute(sql_query, (None, None, 6))
+        cursor.execute(sql_query, (None, None, threshold_overall))
         assistpct_overall = cursor.fetchall()
 
-        cursor.execute(sql_query, (9, 9, 6))
+        cursor.execute(sql_query, (9, 9, threshold_9side))
         assistpct_9side = cursor.fetchall()
 
-        cursor.execute(sql_query, (7, 7, 3))
+        cursor.execute(sql_query, (7, 7, threshold_7side))
         assistpct_7side = cursor.fetchall()
 
         cursor.close()
@@ -247,13 +249,13 @@ def api_rank_ga_all():
         cursor = conn.cursor()
         sql_query = apply_date_filter(load_sql_query('rank_ga.sql'), days)
 
-        cursor.execute(sql_query, (None, None, 6))
+        cursor.execute(sql_query, (None, None, threshold_overall))
         ga_overall = cursor.fetchall()
 
-        cursor.execute(sql_query, (9, 9, 6))
+        cursor.execute(sql_query, (9, 9, threshold_9side))
         ga_9side = cursor.fetchall()
 
-        cursor.execute(sql_query, (7, 7, 3))
+        cursor.execute(sql_query, (7, 7, threshold_7side))
         ga_7side = cursor.fetchall()
 
         cursor.close()
@@ -277,13 +279,13 @@ def api_rank_gapct_all():
         cursor = conn.cursor()
         sql_query = apply_date_filter(load_sql_query('rank_ga_pct.sql'), days)
 
-        cursor.execute(sql_query, (None, None, 6))
+        cursor.execute(sql_query, (None, None, threshold_overall))
         gapct_overall = cursor.fetchall()
 
-        cursor.execute(sql_query, (9, 9, 6))
+        cursor.execute(sql_query, (9, 9, threshold_9side))
         gapct_9side = cursor.fetchall()
 
-        cursor.execute(sql_query, (7, 7, 3))
+        cursor.execute(sql_query, (7, 7, threshold_7side))
         gapct_7side = cursor.fetchall()
 
         cursor.close()
@@ -307,13 +309,13 @@ def api_rank_appearances_all():
         cursor = conn.cursor()
         sql_query = apply_date_filter(load_sql_query('rank_appearances.sql'), days)
 
-        cursor.execute(sql_query, (None, None, 6))
+        cursor.execute(sql_query, (None, None, threshold_overall))
         app_overall = cursor.fetchall()
 
-        cursor.execute(sql_query, (9, 9, 6))
+        cursor.execute(sql_query, (9, 9, threshold_9side))
         app_9side = cursor.fetchall()
 
-        cursor.execute(sql_query, (7, 7, 3))
+        cursor.execute(sql_query, (7, 7, threshold_7side))
         app_7side = cursor.fetchall()
 
         cursor.close()
@@ -337,13 +339,13 @@ def api_rank_gcpct_all():
         cursor = conn.cursor()
         sql_query = apply_date_filter(load_sql_query('rank_gc_pct.sql'), days)
 
-        cursor.execute(sql_query, (None, None, 6))
+        cursor.execute(sql_query, (None, None, threshold_overall))
         gcpct_overall = cursor.fetchall()
 
-        cursor.execute(sql_query, (9, 9, 6))
+        cursor.execute(sql_query, (9, 9, threshold_9side))
         gcpct_9side = cursor.fetchall()
 
-        cursor.execute(sql_query, (7, 7, 3))
+        cursor.execute(sql_query, (7, 7, threshold_7side))
         gcpct_7side = cursor.fetchall()
 
         cursor.close()
@@ -427,13 +429,13 @@ def api_rank_avgpoint_all():
         cursor = conn.cursor()
         sql_query = apply_date_filter(load_sql_query('rank_avg_point.sql'), days)
 
-        cursor.execute(sql_query, (None, None, 6))
+        cursor.execute(sql_query, (None, None, threshold_overall))
         avgpoint_overall = cursor.fetchall()
 
-        cursor.execute(sql_query, (9, 9, 6))
+        cursor.execute(sql_query, (9, 9, threshold_9side))
         avgpoint_9side = cursor.fetchall()
 
-        cursor.execute(sql_query, (7, 7, 3))
+        cursor.execute(sql_query, (7, 7, threshold_7side))
         avgpoint_7side = cursor.fetchall()
 
         cursor.close()
