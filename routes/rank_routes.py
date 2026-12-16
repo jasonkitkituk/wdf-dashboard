@@ -449,3 +449,26 @@ def api_rank_avgpoint_all():
     except Exception as e:
         print(f"Error in /api/rank-avgpoint-all: {e}")
         return jsonify({"error": str(e)}), 500
+
+@rank_bp.route('/api/rank-winstreak-all')
+def api_rank_winstreak_all():
+    days = request.args.get('days', 'all')
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        sql_query = apply_date_filter(load_sql_query('rank_winstreak_all.sql'), days)
+
+        cursor.execute(sql_query)
+        res = cursor.fetchone() or {}
+
+        cursor.close()
+        conn.close()
+
+        return jsonify({
+            "overall": res.get('overall') or [],
+            "nine_side": res.get('nine_side') or [],
+            "seven_side": res.get('seven_side') or []
+        })
+    except Exception as e:
+        print(f"Error in /api/rank-winstreak-all: {e}")
+        return jsonify({"error": str(e)}), 500

@@ -717,6 +717,51 @@
         </div>
     </div>
 
+    <!-- WIN STREAK 排行榜 -->
+    <div class="rank-custom-grid">
+        <div class="rank-card-box">
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-sub-title">Win Streak</div>
+            <div class="rank-table-header">
+                <span style="width: 35px; text-align: center;">#</span>
+                <span style="flex-grow: 1; padding-left: 6px;">Player</span>
+                <span style="width: 40px; text-align: center;">WS</span>
+                <span style="width: 45px; text-align: center;">Apps</span>
+            </div>
+            <div class="rank-list-body" id="winstreak-rank-overall">
+                <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">載入中...</div>
+            </div>
+        </div>
+
+        <div class="rank-card-box">
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-sub-title">Win Streak</div>
+            <div class="rank-table-header">
+                <span style="width: 35px; text-align: center;">#</span>
+                <span style="flex-grow: 1; padding-left: 6px;">Player</span>
+                <span style="width: 40px; text-align: center;">WS</span>
+                <span style="width: 45px; text-align: center;">Apps</span>
+            </div>
+            <div class="rank-list-body" id="winstreak-rank-9side">
+                <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">載入中...</div>
+            </div>
+        </div>
+
+        <div class="rank-card-box">
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-sub-title">Win Streak</div>
+            <div class="rank-table-header">
+                <span style="width: 35px; text-align: center;">#</span>
+                <span style="flex-grow: 1; padding-left: 6px;">Player</span>
+                <span style="width: 40px; text-align: center;">WS</span>
+                <span style="width: 45px; text-align: center;">Apps</span>
+            </div>
+            <div class="rank-list-body" id="winstreak-rank-7side">
+                <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">載入中...</div>
+            </div>
+        </div>
+    </div>
+
     <!-- CLEAN SHEET 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
@@ -1127,6 +1172,17 @@
             });
     }
 
+    function fetchAllWinStreakRanks() {
+        const days = getRankDays();
+        fetch(`/api/rank-winstreak-all?days=${days}`)
+            .then(res => res.json())
+            .then(data => {
+                renderGenericRankTable('winstreak-rank-overall', data.overall, 'win_streak', '#16a34a');
+                renderGenericRankTable('winstreak-rank-9side', data.nine_side, 'win_streak', '#16a34a');
+                renderGenericRankTable('winstreak-rank-7side', data.seven_side, 'win_streak', '#16a34a');
+            });
+    }
+
     function fetchAllCleanSheetRanks() {
         const days = getRankDays();
         fetch(`/api/rank-cleansheet-all?days=${days}`)
@@ -1171,6 +1227,7 @@
         fetchAllGARanks();
         fetchAllGAPctRanks();
         fetchAllGCPctRanks();
+        fetchAllWinStreakRanks();
         fetchAllAppearancesRanks();
         fetchAllOwnGoalRanks();
         fetchAllCleanSheetRanks();
