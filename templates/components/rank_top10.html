@@ -901,7 +901,12 @@
             if (isPct) valDisplay = Number(valDisplay).toFixed(2) + '%';
             else if (typeof valDisplay === 'number' && !Number.isInteger(valDisplay)) valDisplay = Number(valDisplay).toFixed(2);
 
-            let subValDisplay = row.appearances || row.goal_pct || row.assist_pct || row.ga_pct || row.wins || row.gc || '';
+            let subValDisplay = '';
+            if (valueKey === 'appearances') {
+                subValDisplay = row.wins !== undefined ? row.wins : '';
+            } else {
+                subValDisplay = row.appearances || row.goal_pct || row.assist_pct || row.ga_pct || row.wins || row.gc || '';
+            }
 
             html += `
                 <div class="rank-row-item">
@@ -1000,7 +1005,9 @@
             else if (rankNum === 3) rankColor = '#b45309';
 
             let gaTotal = row.ga;
-            let gaPctDisplay = row.ga_pct !== undefined ? Number(row.ga_pct).toFixed(2) + '%' : (row.appearances ? (Number(gaTotal) / row.appearances).toFixed(2) + '%' : '0.00%');
+            let gaPctDisplay = row.ga_pct !== undefined
+                ? Number(row.ga_pct).toFixed(2)
+                : (row.appearances ? (Number(gaTotal) / row.appearances).toFixed(2) : '0.00');
 
             html += `
                 <div class="rank-row-item">
@@ -1031,12 +1038,12 @@
             else if (rankNum === 2) rankColor = '#475569';
             else if (rankNum === 3) rankColor = '#b45309';
 
-            let rawPct = row.ga_pct !== undefined ? row.ga_pct : (row.gapct !== undefined ? row.gapct : null);
+           let rawPct = row.ga_pct !== undefined ? row.ga_pct : (row.gapct !== undefined ? row.gapct : null);
             if (rawPct === null && row.ga !== undefined && row.appearances && row.appearances > 0) {
-                rawPct = (Number(row.ga) / Number(row.appearances)) * 100;
+                rawPct = Number(row.ga) / Number(row.appearances);
             }
 
-            let valDisplay = rawPct !== null && !isNaN(rawPct) ? Number(rawPct).toFixed(2) + '%' : '0.00%';
+            let valDisplay = rawPct !== null && !isNaN(rawPct) ? Number(rawPct).toFixed(2) : '0.00';
             let appsDisplay = row.appearances !== undefined ? row.appearances : (row.apps !== undefined ? row.apps : '-');
 
             html += `
