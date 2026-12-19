@@ -103,7 +103,8 @@ def api_player_profile_options():
         """)
         raw_years = [row['year'] for row in (cursor.fetchall() or []) if row.get('year')]
 
-        years = []
+        # 2026 合併包含 2025 及更早；2027+ 獨立顯示；並提供 All Time
+        years = ["all"]
         has_2026_or_earlier = any(y <= 2026 for y in raw_years)
         if has_2026_or_earlier:
             years.append("2026")
@@ -116,7 +117,7 @@ def api_player_profile_options():
         return jsonify({
             "players": players,
             "years": years,
-            "default_year": "2026" if "2026" in years else (years[0] if years else "all")
+            "default_year": "all"
         })
     except Exception as e:
         print(f"Error in /api/player-profile/options: {e}")
@@ -126,7 +127,7 @@ def api_player_profile_options():
 @profile_bp.route('/api/player-profile')
 def api_player_profile():
     player_id = request.args.get('player_id', type=int)
-    year = request.args.get('year', '2026')
+    year = request.args.get('year', 'all')
 
     if not player_id:
         return jsonify({"error": "player_id is required"}), 400

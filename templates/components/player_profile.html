@@ -180,19 +180,12 @@
 
         <label for="profile-year-select">Season / Year</label>
         <select id="profile-year-select" class="rank-days-select" onchange="fetchPlayerProfile()"></select>
-
-        <label for="profile-radar-bucket-select">Radar Scope</label>
-        <select id="profile-radar-bucket-select" class="rank-days-select" onchange="updateRadarFromCache()">
-            <option value="overall">Overall</option>
-            <option value="nine_side">9-a-side</option>
-            <option value="seven_side">7-a-side</option>
-        </select>
     </div>
 
     <div id="profile-header-banner" style="margin-bottom: 12px; font-weight: 800; font-size: 1.05rem;"></div>
 
     <div class="profile-card" style="margin-bottom: 14px;">
-        <h4>Hexagon Attribute Radar (0–100 Index)</h4>
+        <h4>Hexagon Attribute Radar </h4>
         <div class="profile-radar-wrap">
             <div style="position: relative; height: 290px;">
                 <canvas id="profile-radar-canvas"></canvas>
@@ -221,8 +214,16 @@
     let profileRadarChart = null;
     let latestProfilePayload = null;
 
+    const RADAR_BASE_SCORE = 40;
+    const RADAR_CEILING_SCORE = 100;
+
     function clamp100(v) {
         return Math.max(0, Math.min(100, Number(v) || 0));
+    }
+
+    function applyCurve(rawScore, base = RADAR_BASE_SCORE, ceiling = RADAR_CEILING_SCORE) {
+        const norm = clamp100(rawScore) / 100;
+        return Math.round(clamp100(base + norm * (ceiling - base)));
     }
 
     function computeHexagonMetrics(bucket, benchmark) {
@@ -264,33 +265,39 @@
         const winPctScore = clamp100(winRate * 100);
         const unbeatenPctScore = clamp100(unbeatenRate * 100);
 
-        // Defense: GC% 越低越高分（柔和曲線 + 整體拉升，讓頂尖防守者可達 ~90），再扣較輕的 Own Goal
         const lowGcScore = clamp100(Math.pow(1 - Math.min(gcRate, maxGcRate) / maxGcRate, 0.65) * 100);
         const csScore = clamp100((cleanSheets / maxCleanSheets) * 100);
         const ogPenalty = ownGoals * 3;
 
-        const attacking = Math.round(clamp100(
-            0.20 * goalCountScore + 0.60 * goalPctScore + 0.10 * assistCountScore + 0.10 * assistPctScore
-        ));
-        const playmaking = Math.round(clamp100(
+        const rawAttacking = clamp100(
+            0.45 * goalCountScore + 0.45 * goalPctScore + 0.05 * assistCountScore + 0.05 * assistPctScore
+        );
+        const rawPlaymaking = clamp100(
             0.40 * assistCountScore + 0.40 * assistPctScore + 0.20 * unbeatenPctScore
-        ));
-        const resultImpact = Math.round(clamp100(
+        );
+        const rawResultImpact = clamp100(
             0.70 * unbeatenPctScore + 0.30 * winPctScore
-        ));
-        const defense = Math.round(clamp100(
+        );
+        const rawDefense = clamp100(
             (0.80 * lowGcScore + 0.20 * csScore) * 1.15 - ogPenalty
-        ));
-        const momentum = Math.round(clamp100((winStreak / maxWinStreak) * 100));
-        const availability = Math.round(clamp100((apps / maxApps) * 100));
+        );
+        const rawMomentum = clamp100((winStreak / maxWinStreak) * 100);
+        const rawAvailability = clamp100((apps / maxApps) * 100);
+
+        const attacking = applyCurve(rawAttacking);
+        const playmaking = applyCurve(rawPlaymaking);
+        const resultImpact = applyCurve(rawResultImpact);
+        const defense = applyCurve(rawDefense);
+        const momentum = applyCurve(rawMomentum);
+        const availability = applyCurve(rawAvailability);
 
         return {
             scores: [attacking, playmaking, resultImpact, defense, momentum, availability],
             details: [
-                { label: 'Attacking', score: attacking, formula: 'Goals 20% + Goal% 60% + Assists 10% + Assist% 10%' },
-                { label: 'Playmaking', score: playmaking, formula: 'Assists 40% + Assist% 40% + Unbeaten% 20%' },
-                { label: 'Result Impact', score: resultImpact, formula: 'Unbeaten% 70% + Win% 30%' },
-                { label: 'Defense', score: defense, formula: '(Low GC% 80% + CS 20%)×1.15 - OG×3' },
+                { label: 'Attacking', score: attacking, formula: `Goal 45% + Goal% 45% + Assist 5% + Assist% 5%` },
+                { label: 'Playmaking', score: playmaking, formula: `Assist 40% + Assist% 40% + Unbeaten% 20%` },
+                { label: 'Result Impact', score: resultImpact, formula: `Unbeaten% 70% + Win% 30%` },
+                { label: 'Defense', score: defense, formula: `(GC% 80% + CS 20%)×1.15 - OG×3` },
                 { label: 'Momentum', score: momentum, formula: `Max Win Streak (${winStreak})` },
                 { label: 'Availability', score: availability, formula: `Apps (${apps})` }
             ]
@@ -327,7 +334,7 @@
             data: {
                 labels,
                 datasets: [{
-                    label: 'Attribute Index',
+                    label: 'Attribute Index (Overall)',
                     data: scores,
                     fill: true,
                     backgroundColor: 'rgba(2, 132, 199, 0.22)',
@@ -370,14 +377,6 @@
         if (profileRadarChart) {
             profileRadarChart.resize();
         }
-    }
-
-    function updateRadarFromCache() {
-        if (!latestProfilePayload) return;
-        const scope = document.getElementById('profile-radar-bucket-select').value || 'overall';
-        const buckets = latestProfilePayload.buckets || {};
-        const benchmarks = latestProfilePayload.benchmarks || {};
-        renderHexagonRadar(buckets[scope], benchmarks[scope]);
     }
 
     function fmtRankText(rank, total) {
@@ -481,8 +480,8 @@
         const ySel = document.getElementById('profile-year-select');
 
         pSel.innerHTML = (data.players || []).map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-        ySel.innerHTML = (data.years || ['2026']).map(y =>
-            `<option value="${y}">Year ${y}</option>`
+        ySel.innerHTML = (data.years || ['all', '2026']).map(y =>
+            `<option value="${y}">${y === 'all' ? 'All Time' : 'Year ' + y}</option>`
         ).join('');
         if (data.default_year) ySel.value = data.default_year;
 
@@ -491,7 +490,7 @@
 
     async function fetchPlayerProfile() {
         const playerId = document.getElementById('profile-player-select').value;
-        const year = document.getElementById('profile-year-select').value || '2026';
+        const year = document.getElementById('profile-year-select').value || 'all';
         if (!playerId) return;
 
         const res = await fetch(`/api/player-profile?player_id=${playerId}&year=${encodeURIComponent(year)}`);
@@ -499,12 +498,14 @@
         latestProfilePayload = data;
 
         const playerName = document.getElementById('profile-player-select').selectedOptions[0]?.textContent || '';
+        const yearLabel = year === 'all' ? 'All Time' : `Year ${year}`;
         document.getElementById('profile-header-banner').textContent =
-            `${playerName} — Year ${year}`;
-
-        updateRadarFromCache();
+            `${playerName} — ${yearLabel}`;
 
         const b = data.buckets || {};
+        const bm = data.benchmarks || {};
+        renderHexagonRadar(b.overall, bm.overall);
+
         document.getElementById('profile-buckets-grid').innerHTML =
             renderBucketCard('OVERALL', b.overall) +
             renderBucketCard('9-A-SIDE', b.nine_side) +
