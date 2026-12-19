@@ -15,6 +15,7 @@ from routes.rank_routes import rank_bp
 from routes.lmf_routes import lmf_bp 
 from routes.match_routes import match_bp
 from routes.db import get_db_connection
+from routes.profile_routes import profile_bp
 
 app = Flask(__name__)
 
@@ -24,7 +25,7 @@ app.register_blueprint(gaos_bp)
 app.register_blueprint(rank_bp)
 app.register_blueprint(lmf_bp)
 app.register_blueprint(match_bp)
-
+app.register_blueprint(profile_bp)
 
 
 # 優先讀取 Render 環境變數的 DATABASE_URL

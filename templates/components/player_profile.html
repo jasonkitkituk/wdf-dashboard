@@ -1,0 +1,545 @@
+<!-- templates/components/player_profile.html -->
+<section id="player-profile" class="content-section" style="width: 100%; min-height: 400px; display: none;">
+    <style>
+        #player-profile.active { display: block !important; }
+        .profile-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(280px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .profile-card {
+            background: #ffffff;
+            color: #1e293b; /* 強制深灰文字，避免繼承全域白字 */
+            border: 1px solid #cbd5e1;
+            border-top: 3px solid #0284c7;
+            border-radius: 8px;
+            padding: 12px 14px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+        .profile-card h4 {
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 6px;
+            margin: 0 0 8px;
+            font-size: 0.92rem;
+            font-weight: 800;
+        }
+        .profile-radar-wrap {
+            display: grid;
+            grid-template-columns: minmax(280px, 440px) 1fr;
+            gap: 14px;
+            align-items: center;
+        }
+        .radar-meta-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(170px, 1fr));
+            gap: 8px;
+        }
+        .radar-metric-pill {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 8px 10px;
+        }
+        .radar-metric-pill .label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #475569;
+            display: block;
+        }
+        .radar-metric-pill .score {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #0284c7;
+        }
+        .radar-metric-pill .formula {
+            font-size: 0.68rem;
+            color: #64748b;
+            display: block;
+            margin-top: 2px;
+        }
+        .profile-stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+        }
+        .profile-stats-table th {
+            text-align: left;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 4px 6px 6px;
+            border-bottom: 1px solid #cbd5e1;
+        }
+        .profile-stats-table th.col-val,
+        .profile-stats-table td.col-val {
+            text-align: right;
+            width: 78px;
+        }
+        .profile-stats-table th.col-rank,
+        .profile-stats-table td.col-rank {
+            text-align: right;
+            width: 68px;
+        }
+        .profile-stats-table td {
+            padding: 5px 6px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+        }
+        .profile-stats-table tr:last-child td {
+            border-bottom: none;
+        }
+        .profile-stats-table td.col-val strong {
+            color: #0f172a;
+        }
+        .profile-stats-table td.col-val strong.lose-val,
+        .profile-stats-table td.col-rank.lose-rank {
+            color: #dc2626;
+        }
+        .profile-stats-table td.col-rank {
+            color: #64748b;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .profile-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.85rem;
+            color: #334155;
+        }
+        .profile-row strong {
+            color: #0f172a;
+        }
+        .profile-row:last-child { border-bottom: none; }
+        .profile-rank {
+            color: #64748b;
+            font-size: 0.78rem;
+            margin-left: 6px;
+            font-weight: 600;
+        }
+        .venue-header,
+        .venue-row {
+            display: grid;
+            grid-template-columns: 1fr auto 72px;
+            align-items: center;
+            gap: 10px;
+        }
+        .venue-header {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 4px 0 6px;
+            border-bottom: 1px solid #cbd5e1;
+        }
+        .venue-header .col-winpct,
+        .venue-row .col-winpct {
+            text-align: right;
+        }
+        .profile-combo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(280px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        #player-profile .rank-filter-bar {
+            color: #f8fafc;
+            margin-bottom: 12px;
+        }
+        #player-profile .rank-days-select {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+        #profile-header-banner {
+            color: #38bdf8 !important; /* 亮藍色標題在深色底更清楚 */
+        }
+        @media (max-width: 900px) {
+            .profile-grid-3, .profile-combo-grid, .profile-radar-wrap, .radar-meta-list { grid-template-columns: 1fr; }
+        }
+    </style>
+
+    <div class="section-header" style="border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 10px;">
+        <h2 style="margin: 0; font-size: 1.2rem; font-weight: 900; color: #f8fafc;">
+            <i class="fa-solid fa-user" style="color: #0284c7;"></i> PLAYER PROFILE
+        </h2>
+    </div>
+
+    <div class="rank-filter-bar">
+        <label for="profile-player-select">Player</label>
+        <select id="profile-player-select" class="rank-days-select" onchange="fetchPlayerProfile()"></select>
+
+        <label for="profile-year-select">Season / Year</label>
+        <select id="profile-year-select" class="rank-days-select" onchange="fetchPlayerProfile()"></select>
+
+        <label for="profile-radar-bucket-select">Radar Scope</label>
+        <select id="profile-radar-bucket-select" class="rank-days-select" onchange="updateRadarFromCache()">
+            <option value="overall">Overall</option>
+            <option value="nine_side">9-a-side</option>
+            <option value="seven_side">7-a-side</option>
+        </select>
+    </div>
+
+    <div id="profile-header-banner" style="margin-bottom: 12px; font-weight: 800; font-size: 1.05rem;"></div>
+
+    <div class="profile-card" style="margin-bottom: 14px;">
+        <h4>Hexagon Attribute Radar (0–100 Index)</h4>
+        <div class="profile-radar-wrap">
+            <div style="position: relative; height: 290px;">
+                <canvas id="profile-radar-canvas"></canvas>
+            </div>
+            <div id="profile-radar-breakdown" class="radar-meta-list"></div>
+        </div>
+    </div>
+
+    <div class="profile-grid-3" id="profile-buckets-grid"></div>
+
+    <h3 style="font-size: 0.95rem; font-weight: 800; margin: 12px 0 8px;">Partnership Combos (Min. 6 Apps)</h3>
+    <div class="profile-combo-grid" id="profile-combos-grid"></div>
+
+    <div class="profile-combo-grid" style="margin-bottom: 14px;">
+        <div class="profile-card">
+            <h4>Team Color Breakdown</h4>
+            <div id="profile-team-color-stats"></div>
+        </div>
+        <div class="profile-card">
+            <h4>Venue Breakdown</h4>
+            <div id="profile-venue-stats"></div>
+        </div>
+    </div>
+
+    <script>
+    let profileRadarChart = null;
+    let latestProfilePayload = null;
+
+    function clamp100(v) {
+        return Math.max(0, Math.min(100, Number(v) || 0));
+    }
+
+    function computeHexagonMetrics(bucket, benchmark) {
+        if (!bucket) {
+            return {
+                scores: [0, 0, 0, 0, 0, 0],
+                details: []
+            };
+        }
+        const bm = benchmark || {};
+        const apps = Number(bucket.apps || 0);
+        const wins = Number(bucket.wins || 0);
+        const goals = Number(bucket.goals || 0);
+        const assists = Number(bucket.assists || 0);
+        const goalRate = Number(bucket.goal_rate || 0);
+        const assistRate = Number(bucket.assist_rate || 0);
+        const winRate = bucket.win_rate !== undefined && bucket.win_rate !== null
+            ? Number(bucket.win_rate)
+            : (apps > 0 ? wins / apps : 0);
+        const unbeatenRate = Number(bucket.unbeaten_rate || 0);
+        const gcRate = Number(bucket.gc_rate || 0);
+        const cleanSheets = Number(bucket.clean_sheets || 0);
+        const ownGoals = Number(bucket.own_goals || 0);
+        const winStreak = Number(bucket.win_streak || 0);
+
+        const maxGoals = Math.max(Number(bm.max_goals || 5), 1);
+        const maxAssists = Math.max(Number(bm.max_assists || 5), 1);
+        const maxGoalRate = Math.max(Number(bm.max_goal_rate || 0.5), 0.1);
+        const maxAssistRate = Math.max(Number(bm.max_assist_rate || 0.5), 0.1);
+        const maxGcRate = Math.max(Number(bm.max_gc_rate || 4.0), 1.0);
+        const maxCleanSheets = Math.max(Number(bm.max_clean_sheets || 5), 1);
+        const maxWinStreak = Math.max(Number(bm.max_win_streak || 5), 1);
+        const maxApps = Math.max(Number(bm.max_apps || 10), 1);
+
+        const goalCountScore = clamp100((goals / maxGoals) * 100);
+        const assistCountScore = clamp100((assists / maxAssists) * 100);
+        const goalPctScore = clamp100((goalRate / maxGoalRate) * 100);
+        const assistPctScore = clamp100((assistRate / maxAssistRate) * 100);
+        const winPctScore = clamp100(winRate * 100);
+        const unbeatenPctScore = clamp100(unbeatenRate * 100);
+
+        // Defense: GC% 越低越高分（柔和曲線 + 整體拉升，讓頂尖防守者可達 ~90），再扣較輕的 Own Goal
+        const lowGcScore = clamp100(Math.pow(1 - Math.min(gcRate, maxGcRate) / maxGcRate, 0.65) * 100);
+        const csScore = clamp100((cleanSheets / maxCleanSheets) * 100);
+        const ogPenalty = ownGoals * 3;
+
+        const attacking = Math.round(clamp100(
+            0.20 * goalCountScore + 0.60 * goalPctScore + 0.10 * assistCountScore + 0.10 * assistPctScore
+        ));
+        const playmaking = Math.round(clamp100(
+            0.40 * assistCountScore + 0.40 * assistPctScore + 0.20 * unbeatenPctScore
+        ));
+        const resultImpact = Math.round(clamp100(
+            0.70 * unbeatenPctScore + 0.30 * winPctScore
+        ));
+        const defense = Math.round(clamp100(
+            (0.80 * lowGcScore + 0.20 * csScore) * 1.15 - ogPenalty
+        ));
+        const momentum = Math.round(clamp100((winStreak / maxWinStreak) * 100));
+        const availability = Math.round(clamp100((apps / maxApps) * 100));
+
+        return {
+            scores: [attacking, playmaking, resultImpact, defense, momentum, availability],
+            details: [
+                { label: 'Attacking', score: attacking, formula: 'Goals 20% + Goal% 60% + Assists 10% + Assist% 10%' },
+                { label: 'Playmaking', score: playmaking, formula: 'Assists 40% + Assist% 40% + Unbeaten% 20%' },
+                { label: 'Result Impact', score: resultImpact, formula: 'Unbeaten% 70% + Win% 30%' },
+                { label: 'Defense', score: defense, formula: '(Low GC% 80% + CS 20%)×1.15 - OG×3' },
+                { label: 'Momentum', score: momentum, formula: `Max Win Streak (${winStreak})` },
+                { label: 'Availability', score: availability, formula: `Apps (${apps})` }
+            ]
+        };
+    }
+
+    function renderHexagonRadar(bucket, benchmark) {
+        const canvas = document.getElementById('profile-radar-canvas');
+        const breakdownEl = document.getElementById('profile-radar-breakdown');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        const { scores, details } = computeHexagonMetrics(bucket, benchmark);
+        const labels = ['Attacking', 'Playmaking', 'Result Impact', 'Defense', 'Momentum', 'Availability'];
+
+        if (breakdownEl) {
+            breakdownEl.innerHTML = details.length
+                ? details.map(d => `
+                    <div class="radar-metric-pill">
+                        <span class="label">${d.label}</span>
+                        <span class="score">${d.score}</span>
+                        <span class="formula">${d.formula}</span>
+                    </div>
+                `).join('')
+                : '<div style="color:#94a3b8;font-size:0.82rem;">尚無雷達圖資料</div>';
+        }
+
+        if (profileRadarChart) {
+            profileRadarChart.destroy();
+            profileRadarChart = null;
+        }
+
+        profileRadarChart = new Chart(canvas, {
+            type: 'radar',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Attribute Index',
+                    data: scores,
+                    fill: true,
+                    backgroundColor: 'rgba(2, 132, 199, 0.22)',
+                    borderColor: '#0284c7',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#0f172a',
+                    pointBorderColor: '#ffffff',
+                    pointRadius: 3.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        min: 0,
+                        max: 100,
+                        ticks: { stepSize: 20, display: false },
+                        grid: { color: '#cbd5e1' },
+                        angleLines: { color: '#cbd5e1' },
+                        pointLabels: {
+                            color: '#0f172a',
+                            font: { weight: '700', size: 11 }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => `${ctx.label}: ${ctx.raw} / 100`
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function resizePlayerRadar() {
+        if (profileRadarChart) {
+            profileRadarChart.resize();
+        }
+    }
+
+    function updateRadarFromCache() {
+        if (!latestProfilePayload) return;
+        const scope = document.getElementById('profile-radar-bucket-select').value || 'overall';
+        const buckets = latestProfilePayload.buckets || {};
+        const benchmarks = latestProfilePayload.benchmarks || {};
+        renderHexagonRadar(buckets[scope], benchmarks[scope]);
+    }
+
+    function fmtRankText(rank, total) {
+        if (!rank || !total) return '-/--';
+        return `${rank}/${total}`;
+    }
+
+    function fmtRateText(val, meetsThreshold) {
+        if (!meetsThreshold || val === null || val === undefined) {
+            return '<span class="profile-rank" style="margin-left:0;">未達門檻</span>';
+        }
+        return `<strong>${Number(val).toFixed(2)}</strong>`;
+    }
+
+    function renderStatRow(label, valueHtml, rankText, rankClass = '') {
+        return `
+            <tr>
+                <td>${label}</td>
+                <td class="col-val">${valueHtml}</td>
+                <td class="col-rank ${rankClass}">${rankText}</td>
+            </tr>
+        `;
+    }
+
+    function renderBucketCard(title, b) {
+        if (!b) {
+            return `<div class="profile-card"><h4>${title}</h4><div style="color:#94a3b8;font-size:0.82rem;">尚無賽事紀錄</div></div>`;
+        }
+        const ok = !!b.meets_rate_threshold;
+        const rowsHtml = [
+            renderStatRow('Appearances',   `<strong>${b.apps}</strong>`,                        fmtRankText(b.apps_rank, b.apps_total)),
+            renderStatRow('Win',           `<strong>${b.wins}</strong>`,                        fmtRankText(b.wins_rank, b.wins_total)),
+            renderStatRow('Draw',          `<strong>${b.draws}</strong>`,                       fmtRankText(b.draws_rank, b.draws_total)),
+            renderStatRow('Lose',          `<strong class="lose-val">${b.losses}</strong>`,     fmtRankText(b.losses_rank, b.losses_total), 'lose-rank'),
+            renderStatRow('Goals',         `<strong>${b.goals}</strong>`,                       fmtRankText(b.goal_rank, b.goal_total)),
+            renderStatRow('Goal Rate',     fmtRateText(b.goal_rate, ok),                        ok ? fmtRankText(b.goal_rate_rank, b.goal_rate_total) : '-/--'),
+            renderStatRow('Assists',       `<strong>${b.assists}</strong>`,                     fmtRankText(b.assist_rank, b.assist_total)),
+            renderStatRow('Assist Rate',   fmtRateText(b.assist_rate, ok),                      ok ? fmtRankText(b.assist_rate_rank, b.assist_rate_total) : '-/--'),
+            renderStatRow('G+A',           `<strong>${b.ga}</strong>`,                          fmtRankText(b.ga_rank, b.ga_total)),
+            renderStatRow('G+A Rate',      fmtRateText(b.ga_rate, ok),                          ok ? fmtRankText(b.ga_rate_rank, b.ga_rate_total) : '-/--'),
+            renderStatRow('Unbeaten Rate', fmtRateText(b.unbeaten_rate, ok),                    ok ? fmtRankText(b.unbeaten_rate_rank, b.unbeaten_rate_total) : '-/--'),
+            renderStatRow('GC Rate',       fmtRateText(b.gc_rate, ok),                          ok ? fmtRankText(b.gc_rate_rank, b.gc_rate_total) : '-/--'),
+            renderStatRow('Max Win Streak',`<strong>${b.win_streak}</strong>`,                  fmtRankText(b.ws_rank, b.ws_total)),
+            renderStatRow('Clean Sheets',  `<strong>${b.clean_sheets}</strong>`,                fmtRankText(b.cs_rank, b.cs_total)),
+            renderStatRow('Own Goals',     `<strong>${b.own_goals}</strong>`,                   fmtRankText(b.og_rank, b.og_total))
+        ].join('');
+
+        return `
+            <div class="profile-card">
+                <h4>${title}</h4>
+                <table class="profile-stats-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th class="col-val">Value</th>
+                            <th class="col-rank">Rank</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    function renderComboCard(title, list, metricKey) {
+        const rows = (list || []).map(item => `
+            <div class="profile-row">
+                <span><strong>${item.partner_name}</strong> <span class="profile-rank">Apps ${item.apps} (W:${item.wins} D:${item.draws} L:${item.losses})</span></span>
+                <strong>${Number(item[metricKey]).toFixed(2)}%</strong>
+            </div>
+        `).join('') || '<div style="color:#94a3b8;font-size:0.82rem;">無符合門檻（≥6場）拍檔</div>';
+        return `<div class="profile-card"><h4>${title}</h4>${rows}</div>`;
+    }
+
+    function renderBreakdownTable(rows, firstColLabel) {
+        if (!rows || rows.length === 0) {
+            return '<div style="color:#94a3b8;font-size:0.82rem;">尚無紀錄</div>';
+        }
+        return `
+            <div class="venue-header">
+                <span>${firstColLabel}</span>
+                <span>Apps (W / D / L)</span>
+                <span class="col-winpct">WIN%</span>
+            </div>
+            ${rows.map(r => `
+                <div class="profile-row venue-row">
+                    <strong>${r.label}</strong>
+                    <span class="profile-rank" style="margin-left:0;">Apps ${r.apps} (${r.wins}W/${r.draws}D/${r.losses}L)</span>
+                    <strong class="col-winpct">${Number(r.win_pct || 0).toFixed(1)}%</strong>
+                </div>
+            `).join('')}
+        `;
+    }
+
+    async function initPlayerProfileOptions() {
+        const res = await fetch('/api/player-profile/options');
+        const data = await res.json();
+        const pSel = document.getElementById('profile-player-select');
+        const ySel = document.getElementById('profile-year-select');
+
+        pSel.innerHTML = (data.players || []).map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        ySel.innerHTML = (data.years || ['2026']).map(y =>
+            `<option value="${y}">Year ${y}</option>`
+        ).join('');
+        if (data.default_year) ySel.value = data.default_year;
+
+        if (pSel.value) fetchPlayerProfile();
+    }
+
+    async function fetchPlayerProfile() {
+        const playerId = document.getElementById('profile-player-select').value;
+        const year = document.getElementById('profile-year-select').value || '2026';
+        if (!playerId) return;
+
+        const res = await fetch(`/api/player-profile?player_id=${playerId}&year=${encodeURIComponent(year)}`);
+        const data = await res.json();
+        latestProfilePayload = data;
+
+        const playerName = document.getElementById('profile-player-select').selectedOptions[0]?.textContent || '';
+        document.getElementById('profile-header-banner').textContent =
+            `${playerName} — Year ${year}`;
+
+        updateRadarFromCache();
+
+        const b = data.buckets || {};
+        document.getElementById('profile-buckets-grid').innerHTML =
+            renderBucketCard('OVERALL', b.overall) +
+            renderBucketCard('9-A-SIDE', b.nine_side) +
+            renderBucketCard('7-A-SIDE', b.seven_side);
+
+        const c = data.combos || {};
+        document.getElementById('profile-combos-grid').innerHTML =
+            renderComboCard('Best Win% Partner', c.best_win, 'win_pct') +
+            renderComboCard('Best Unbeaten% Partner', c.best_unbeaten, 'unbeaten_pct') +
+            renderComboCard('Lowest Win% Partner', c.worst_win, 'win_pct') +
+            renderComboCard('Lowest Unbeaten% Partner', c.worst_unbeaten, 'unbeaten_pct');
+
+        const teamColors = (data.team_color_stats || []).map(t => ({
+            label: t.team_color,
+            apps: t.apps,
+            wins: t.wins,
+            draws: t.draws,
+            losses: t.losses,
+            win_pct: t.win_pct
+        }));
+        document.getElementById('profile-team-color-stats').innerHTML =
+            renderBreakdownTable(teamColors, 'Team Color');
+
+        const venues = (data.venue_stats || []).map(v => ({
+            label: v.location_name,
+            apps: v.apps,
+            wins: v.wins,
+            draws: v.draws,
+            losses: v.losses,
+            win_pct: v.win_pct
+        }));
+        document.getElementById('profile-venue-stats').innerHTML =
+            renderBreakdownTable(venues, 'Venue');
+    }
+
+    document.addEventListener('DOMContentLoaded', initPlayerProfileOptions);
+    </script>
+</section>

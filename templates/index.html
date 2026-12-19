@@ -7,11 +7,12 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <!-- 引入 FontAwesome 圖示 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入 Chart.js（Player Profile 六邊形雷達圖） -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
     <div class="dashboard-wrapper">
-        <!-- 🔝 頂部導覽列 (Top Navigation Bar - 佔上方 8-10%) -->
         <!-- 🔝 頂部導覽列 (Top Navigation Bar) -->
         <header class="top-navbar">
             <!-- 💡 將 Logo 改為點擊可返回 Home Page -->
@@ -64,6 +65,12 @@
                         </a>
                     </li>
                     <li>
+                        <a href="#player-profile" class="nav-btn" onclick="switchTab('player-profile')">
+                            <i class="fa-solid fa-user"></i>
+                            <span>P.Profile</span>
+                        </a>
+                    </li>
+                    <li>
                         <a href="https://wdf-dashboard.pages.dev/#positions" class="nav-btn" target="_blank" rel="noopener noreferrer">
                             <i class="fa-solid fa-robot"></i>
                             <span>AI Analysis</span>
@@ -71,12 +78,6 @@
                     </li>
 
                     <!--
-                    <li>
-                        <a href="#player-profile" class="nav-btn" onclick="switchTab('player-profile')">
-                            <i class="fa-solid fa-user"></i>
-                            <span>P.Profile</span>
-                        </a>
-                    </li>
                     <li>
                         <a href="#player-vs-player" class="nav-btn" onclick="switchTab('player-vs-player')">
                             <i class="fa-solid fa-users-between-lines"></i>
@@ -142,6 +143,11 @@
                         <h3>Combo</h3>
                         <p>Best Combo 2~ 7</p>
                     </div>
+                    <div class="card" onclick="switchTab('player-profile')">
+                        <i class="fa-solid fa-user card-icon"></i>
+                        <h3>Player Profile</h3>
+                        <p>Select a player to view their historical stats, rankings, and combos.</p>
+                    </div>
                     <div class="card" onclick="window.open('https://wdf-dashboard.pages.dev/#positions', '_blank', 'noopener,noreferrer')">
                         <i class="fa-solid fa-robot card-icon"></i>
                         <h3>AI Analysis</h3>
@@ -149,11 +155,6 @@
                     </div>
 
                     <!--
-                    <div class="card" onclick="switchTab('player-profile')">
-                        <i class="fa-solid fa-user card-icon"></i>
-                        <h3>Player Profile</h3>
-                        <p>Select a player to view their historical power cards and milestones.</p>
-                    </div>
                     <div class="card" onclick="switchTab('player-vs-player')">
                         <i class="fa-solid fa-users-between-lines card-icon"></i>
                         <h3>Player vs Player</h3>
@@ -184,33 +185,20 @@
                 {% include 'components/lmf_list.html' %}
             </section>
 
+            <!-- 6) Combo -->
             <section id="partnership" class="content-section">
                 {% include 'components/player_partnership.html' %}
             </section>
 
+            <!-- 7) Match History -->
             <section id="match-history" class="content-section">
                 {% include 'components/match_history.html' %}
             </section>
 
-            <!-- 5) Player Profile -->
-            <section id="player-profile" class="content-section">
-                <div class="section-header">
-                    <h2><i class="fa-solid fa-user"></i> Player Profile (球員個人資料)</h2>
-                </div>
-                <div class="selector-box">
-                    <label for="player-select"><i class="fa-solid fa-magnifying-glass"></i> 選擇球員：</label>
-                    <select id="player-select" class="dropdown">
-                        <option value="">-- 請選擇球員 --</option>
-                        <option value="player1">球員 A</option>
-                        <option value="player2">球員 B</option>
-                    </select>
-                </div>
-                <div class="profile-card-placeholder">
-                    <p>請從上方的 Dropdown Box 選擇一名球員以查看詳細數據</p>
-                </div>
-            </section>
+            <!-- 8) Player Profile -->
+            {% include 'components/player_profile.html' %}
 
-            <!-- 6) Player vs Player -->
+            <!-- 9) Player vs Player -->
             <section id="player-vs-player" class="content-section">
                 <div class="section-header">
                     <h2><i class="fa-solid fa-users-between-lines"></i> Player vs Player (球員對決 / 合作數據)</h2>
@@ -270,9 +258,11 @@
             window.scrollTo(0, 0);
             const mainContent = document.querySelector('.main-content');
             if (mainContent) mainContent.scrollTop = 0;
-        }
 
-        
+            if (tabId === 'player-profile' && typeof resizePlayerRadar === 'function') {
+                requestAnimationFrame(() => resizePlayerRadar());
+            }
+        }
     </script>
 </body>
 </html>
