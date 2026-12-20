@@ -59,6 +59,7 @@ def compute_benchmarks(all_rows):
                 "max_gc_rate": 4.0,
                 "max_clean_sheets": 5,
                 "max_win_streak": 5,
+                "max_unbeaten_streak": 8,
                 "max_apps": 10,
             }
             continue
@@ -77,6 +78,7 @@ def compute_benchmarks(all_rows):
             "max_gc_rate": max(max_of(eligible, 'gc_rate', 0.0), 1.0),
             "max_clean_sheets": max(int(max_of(items, 'clean_sheets', 0)), 1),
             "max_win_streak": max(int(max_of(items, 'win_streak', 0)), 1),
+            "max_unbeaten_streak": max(int(max_of(items, 'unbeaten_streak', 0)), 1),
             "max_apps": max(int(max_of(items, 'apps', 0)), 1),
         }
     return benchmarks
@@ -103,7 +105,6 @@ def api_player_profile_options():
         """)
         raw_years = [row['year'] for row in (cursor.fetchall() or []) if row.get('year')]
 
-        # 2026 合併包含 2025 及更早；2027+ 獨立顯示；並提供 All Time
         years = ["all"]
         has_2026_or_earlier = any(y <= 2026 for y in raw_years)
         if has_2026_or_earlier:

@@ -101,10 +101,57 @@ max_streaks AS (
     FROM all_streaks
     GROUP BY player_id, pitch_aside
 ),
+unbeaten_flagged AS (
+    SELECT
+        player_id,
+        pitch_aside,
+        match_date,
+        match_id,
+        CASE WHEN result IN ('Win', 'Draw') THEN 1 ELSE 0 END AS is_unbeaten
+    FROM filtered_matches
+),
+unbeaten_seq AS (
+    SELECT
+        player_id,
+        pitch_aside,
+        is_unbeaten,
+        ROW_NUMBER() OVER (PARTITION BY player_id, pitch_aside ORDER BY match_date ASC, match_id ASC)
+        - ROW_NUMBER() OVER (PARTITION BY player_id, pitch_aside, is_unbeaten ORDER BY match_date ASC, match_id ASC) AS grp
+    FROM unbeaten_flagged
+),
+unbeaten_overall_seq AS (
+    SELECT
+        player_id,
+        NULL::integer AS pitch_aside,
+        is_unbeaten,
+        ROW_NUMBER() OVER (PARTITION BY player_id ORDER BY match_date ASC, match_id ASC)
+        - ROW_NUMBER() OVER (PARTITION BY player_id, is_unbeaten ORDER BY match_date ASC, match_id ASC) AS grp
+    FROM unbeaten_flagged
+),
+all_unbeaten_streaks AS (
+    SELECT player_id, pitch_aside, COUNT(*) AS streak
+    FROM unbeaten_seq
+    WHERE is_unbeaten = 1
+    GROUP BY player_id, pitch_aside, grp
+    UNION ALL
+    SELECT player_id, pitch_aside, COUNT(*) AS streak
+    FROM unbeaten_overall_seq
+    WHERE is_unbeaten = 1
+    GROUP BY player_id, pitch_aside, grp
+),
+max_unbeaten_streaks AS (
+    SELECT
+        player_id,
+        pitch_aside,
+        COALESCE(MAX(streak), 0) AS max_unbeaten_streak
+    FROM all_unbeaten_streaks
+    GROUP BY player_id, pitch_aside
+),
 enriched AS (
     SELECT
         b.*,
         COALESCE(ms.max_win_streak, 0) AS win_streak,
+        COALESCE(mus.max_unbeaten_streak, 0) AS unbeaten_streak,
         ROUND(b.wins::NUMERIC / NULLIF(b.apps, 0), 4) AS win_rate,
         ROUND(b.goals::NUMERIC / NULLIF(b.apps, 0), 2) AS goal_rate,
         ROUND(b.assists::NUMERIC / NULLIF(b.apps, 0), 2) AS assist_rate,
@@ -119,6 +166,9 @@ enriched AS (
     LEFT JOIN max_streaks ms
         ON b.player_id = ms.player_id
        AND b.pitch_aside IS NOT DISTINCT FROM ms.pitch_aside
+    LEFT JOIN max_unbeaten_streaks mus
+        ON b.player_id = mus.player_id
+       AND b.pitch_aside IS NOT DISTINCT FROM mus.pitch_aside
 ),
 ranked AS (
     SELECT

@@ -185,7 +185,7 @@
     <div id="profile-header-banner" style="margin-bottom: 12px; font-weight: 800; font-size: 1.05rem;"></div>
 
     <div class="profile-card" style="margin-bottom: 14px;">
-        <h4>Hexagon Attribute Radar </h4>
+        <h4>Hexagon Attribute Radar — Overall (Base 30 / 0–100 Index)</h4>
         <div class="profile-radar-wrap">
             <div style="position: relative; height: 290px;">
                 <canvas id="profile-radar-canvas"></canvas>
@@ -214,8 +214,8 @@
     let profileRadarChart = null;
     let latestProfilePayload = null;
 
-    const RADAR_BASE_SCORE = 40;
-    const RADAR_CEILING_SCORE = 100;
+    const RADAR_BASE_SCORE = 30;
+    const RADAR_CEILING_SCORE = 98;
 
     function clamp100(v) {
         return Math.max(0, Math.min(100, Number(v) || 0));
@@ -248,6 +248,7 @@
         const cleanSheets = Number(bucket.clean_sheets || 0);
         const ownGoals = Number(bucket.own_goals || 0);
         const winStreak = Number(bucket.win_streak || 0);
+        const unbeatenStreak = Number(bucket.unbeaten_streak || 0);
 
         const maxGoals = Math.max(Number(bm.max_goals || 5), 1);
         const maxAssists = Math.max(Number(bm.max_assists || 5), 1);
@@ -256,6 +257,7 @@
         const maxGcRate = Math.max(Number(bm.max_gc_rate || 4.0), 1.0);
         const maxCleanSheets = Math.max(Number(bm.max_clean_sheets || 5), 1);
         const maxWinStreak = Math.max(Number(bm.max_win_streak || 5), 1);
+        const maxUnbeatenStreak = Math.max(Number(bm.max_unbeaten_streak || 8), 1);
         const maxApps = Math.max(Number(bm.max_apps || 10), 1);
 
         const goalCountScore = clamp100((goals / maxGoals) * 100);
@@ -264,13 +266,15 @@
         const assistPctScore = clamp100((assistRate / maxAssistRate) * 100);
         const winPctScore = clamp100(winRate * 100);
         const unbeatenPctScore = clamp100(unbeatenRate * 100);
+        const winStreakScore = clamp100((winStreak / maxWinStreak) * 100);
+        const unbeatenStreakScore = clamp100((unbeatenStreak / maxUnbeatenStreak) * 100);
 
         const lowGcScore = clamp100(Math.pow(1 - Math.min(gcRate, maxGcRate) / maxGcRate, 0.65) * 100);
         const csScore = clamp100((cleanSheets / maxCleanSheets) * 100);
         const ogPenalty = ownGoals * 3;
 
         const rawAttacking = clamp100(
-            0.45 * goalCountScore + 0.45 * goalPctScore + 0.05 * assistCountScore + 0.05 * assistPctScore
+            0.35 * goalCountScore + 0.35 * goalPctScore + 0.15 * assistCountScore + 0.15 * assistPctScore
         );
         const rawPlaymaking = clamp100(
             0.40 * assistCountScore + 0.40 * assistPctScore + 0.20 * unbeatenPctScore
@@ -281,7 +285,9 @@
         const rawDefense = clamp100(
             (0.80 * lowGcScore + 0.20 * csScore) * 1.15 - ogPenalty
         );
-        const rawMomentum = clamp100((winStreak / maxWinStreak) * 100);
+        const rawMomentum = clamp100(
+            0.60 * winStreakScore + 0.40 * unbeatenStreakScore
+        );
         const rawAvailability = clamp100((apps / maxApps) * 100);
 
         const attacking = applyCurve(rawAttacking);
@@ -294,11 +300,11 @@
         return {
             scores: [attacking, playmaking, resultImpact, defense, momentum, availability],
             details: [
-                { label: 'Attacking', score: attacking, formula: `Goal 45% + Goal% 45% + Assist 5% + Assist% 5%` },
-                { label: 'Playmaking', score: playmaking, formula: `Assist 40% + Assist% 40% + Unbeaten% 20%` },
-                { label: 'Result Impact', score: resultImpact, formula: `Unbeaten% 70% + Win% 30%` },
-                { label: 'Defense', score: defense, formula: `(GC% 80% + CS 20%)×1.15 - OG×3` },
-                { label: 'Momentum', score: momentum, formula: `Max Win Streak (${winStreak})` },
+                { label: 'Attacking', score: attacking, formula: 'Goals 35% + Goal% 35% + Assist 15% + Assist% 15%' },
+                { label: 'Playmaking', score: playmaking, formula: 'Assists 40% + Assist% 40% + Unbeaten% 20%' },
+                { label: 'Result Impact', score: resultImpact, formula: 'Unbeaten% 70% + Win% 30%' },
+                { label: 'Defense', score: defense, formula: '(GC% 80% + CS 20%)×1.15 - OG×3' },
+                { label: 'Momentum', score: momentum, formula: `Win Streak 60% (${winStreak}) + Unbeaten Streak 40% (${unbeatenStreak})` },
                 { label: 'Availability', score: availability, formula: `Apps (${apps})` }
             ]
         };
