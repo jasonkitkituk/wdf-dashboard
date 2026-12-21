@@ -1,9 +1,36 @@
 # routes/profile_routes.py
+import math
 import os
 from flask import Blueprint, jsonify, request
 from routes.db import get_db_connection
 
 profile_bp = Blueprint('profile_bp', __name__)
+
+RADAR_RANGES = {
+    "attacking": (55, 95),
+    "defense": (55, 95),
+    "playmaking": (50, 94),
+    "result_impact": (50, 98),
+    "momentum": (60, 97),
+    "availability": (50, 97),
+}
+
+OVERALL_RATING_WEIGHTS = {
+    "attacking": 0.18,
+    "defense": 0.18,
+    "playmaking": 0.22,
+    "result_impact": 0.22,
+    "momentum": 0.10,
+    "availability": 0.10,
+}
+
+RADAR_TIER_WEIGHTS = [
+    ("t1", 0.08, 90, 100),
+    ("t2", 0.18, 80, 89),
+    ("t3", 0.33, 70, 79),
+    ("t4", 0.33, 60, 69),
+    ("t5", 0.08, 0, 59),
+]
 
 
 def load_sql_query(filename):
@@ -33,7 +60,7 @@ def apply_year_filter(sql_query, year_param):
 
 
 def compute_benchmarks(all_rows):
-    """依賽制（overall / nine_side / seven_side）計算同年份基準上限，供雷達圖 0-100 正規化。"""
+    """依賽制（overall / nine_side / seven_side）計算同年份基準上限。"""
     grouped = {
         "overall": [],
         "nine_side": [],
@@ -82,6 +109,147 @@ def compute_benchmarks(all_rows):
             "max_apps": max(int(max_of(items, 'apps', 0)), 1),
         }
     return benchmarks
+
+
+def _allocate_tier_counts(total_n):
+    """使用最大餘額法將 8% / 18% / 33% / 33% / 8% 分配成總和為 total_n 的整數。"""
+    if total_n <= 0:
+        return [0, 0, 0, 0, 0]
+    exact = [total_n * w[1] for w in RADAR_TIER_WEIGHTS]
+    counts = [int(math.floor(x)) for x in exact]
+    remainder = total_n - sum(counts)
+    order = sorted(range(len(exact)), key=lambda i: (exact[i] - counts[i], -i), reverse=True)
+    for idx in order[:remainder]:
+        counts[idx] += 1
+    return counts
+
+
+def compute_overall_rating(scores):
+    """依自訂權重計算綜合平均分（保留一位小數）。"""
+    if not scores:
+        return None
+    total = sum(float(scores.get(k, 0)) * w for k, w in OVERALL_RATING_WEIGHTS.items())
+    return round(total, 1)
+
+
+def compute_radar_rankings(all_rows, benchmarks):
+    """
+    僅針對 OVERALL apps >= 10 的球員計算六邊形分數，
+    並依各軸排名按 8% / 18% / 33% / 33% / 8% 分配至自訂 Range。
+    """
+    overall_bm = (benchmarks or {}).get("overall") or {}
+    max_goals = max(float(overall_bm.get("max_goals", 5)), 1.0)
+    max_assists = max(float(overall_bm.get("max_assists", 5)), 1.0)
+    max_goal_rate = max(float(overall_bm.get("max_goal_rate", 0.5)), 0.1)
+    max_assist_rate = max(float(overall_bm.get("max_assist_rate", 0.5)), 0.1)
+    max_gc_rate = max(float(overall_bm.get("max_gc_rate", 4.0)), 1.0)
+    max_cs = max(float(overall_bm.get("max_clean_sheets", 5)), 1.0)
+    max_ws = max(float(overall_bm.get("max_win_streak", 5)), 1.0)
+    max_ubs = max(float(overall_bm.get("max_unbeaten_streak", 8)), 1.0)
+    max_apps = max(float(overall_bm.get("max_apps", 10)), 1.0)
+
+    def clamp100(v):
+        return max(0.0, min(100.0, float(v or 0.0)))
+
+    eligible_rows = [
+        r for r in (all_rows or [])
+        if r.get("pitch_aside") is None and int(r.get("apps") or 0) >= 10
+    ]
+
+    raw_by_player = {}
+    for r in eligible_rows:
+        pid = r.get("player_id")
+        apps = int(r.get("apps") or 0)
+        wins = int(r.get("wins") or 0)
+        goals = int(r.get("goals") or 0)
+        assists = int(r.get("assists") or 0)
+        goal_rate = float(r.get("goal_rate") or 0.0)
+        assist_rate = float(r.get("assist_rate") or 0.0)
+        win_rate = float(r.get("win_rate")) if r.get("win_rate") is not None else (wins / apps if apps else 0.0)
+        unbeaten_rate = float(r.get("unbeaten_rate") or 0.0)
+        gc_rate = float(r.get("gc_rate") or 0.0)
+        cs = int(r.get("clean_sheets") or 0)
+        og = int(r.get("own_goals") or 0)
+        ws = int(r.get("win_streak") or 0)
+        ubs = int(r.get("unbeaten_streak") or 0)
+
+        goal_cnt_s = clamp100((goals / max_goals) * 100.0)
+        assist_cnt_s = clamp100((assists / max_assists) * 100.0)
+        goal_pct_s = clamp100((goal_rate / max_goal_rate) * 100.0)
+        assist_pct_s = clamp100((assist_rate / max_assist_rate) * 100.0)
+        win_pct_s = clamp100(win_rate * 100.0)
+        unbeaten_pct_s = clamp100(unbeaten_rate * 100.0)
+        low_gc_s = clamp100(((1.0 - min(gc_rate, max_gc_rate) / max_gc_rate) ** 0.65) * 100.0)
+        cs_s = clamp100((cs / max_cs) * 100.0)
+        og_penalty = og * 3.0
+        ws_s = clamp100((ws / max_ws) * 100.0)
+        ubs_s = clamp100((ubs / max_ubs) * 100.0)
+
+        raw_by_player[pid] = {
+            "apps": apps,
+            "player_name": r.get("player_name") or "",
+            "attacking": clamp100(0.32 * goal_cnt_s + 0.32 * goal_pct_s + 0.18 * assist_cnt_s + 0.18 * assist_pct_s),
+            "playmaking": clamp100(0.35 * assist_cnt_s + 0.40 * assist_pct_s + 0.25 * unbeaten_pct_s),
+            "result_impact": clamp100(0.65 * unbeaten_pct_s + 0.35 * win_pct_s),
+            "defense": clamp100((0.80 * low_gc_s + 0.20 * cs_s) * 1.15 - og_penalty),
+            "momentum": clamp100(0.60 * ws_s + 0.40 * ubs_s),
+            "availability": clamp100((apps / max_apps) * 100.0),
+        }
+
+    total_n = len(eligible_rows)
+    tier_counts = _allocate_tier_counts(total_n)
+    scores_by_player = {pid: {} for pid in raw_by_player}
+    ranks_by_player = {pid: {} for pid in raw_by_player}
+
+    for axis, (axis_min, axis_max) in RADAR_RANGES.items():
+        ordered = sorted(
+            raw_by_player.items(),
+            key=lambda kv: (-kv[1][axis], -kv[1]["apps"], kv[1]["player_name"], kv[0])
+        )
+
+        cursor_idx = 0
+        for tier_idx, count in enumerate(tier_counts):
+            if count <= 0:
+                continue
+            _, _, tier_low, tier_high = RADAR_TIER_WEIGHTS[tier_idx]
+            seg_low = max(axis_min, tier_low)
+            seg_high = min(axis_max, tier_high)
+            if seg_high < seg_low:
+                seg_low = seg_high = max(axis_min, min(axis_max, tier_high))
+
+            chunk = ordered[cursor_idx:cursor_idx + count]
+            m = len(chunk)
+            for pos, (pid, _) in enumerate(chunk):
+                rank_num = cursor_idx + pos + 1
+                ranks_by_player[pid][axis] = rank_num
+
+                if m == 1:
+                    val = round((seg_low + seg_high) / 2.0)
+                else:
+                    ratio = pos / (m - 1)  # 0 (最高) -> 1 (最低)
+                    val = round(seg_high - ratio * (seg_high - seg_low))
+                scores_by_player[pid][axis] = int(max(axis_min, min(axis_max, val)))
+
+            cursor_idx += count
+
+    overall_ratings_by_player = {
+        pid: compute_overall_rating(sc)
+        for pid, sc in scores_by_player.items()
+    }
+
+    return {
+        "min_apps_required": 10,
+        "eligible_count": total_n,
+        "ranges": {k: {"min": v[0], "max": v[1]} for k, v in RADAR_RANGES.items()},
+        "overall_weights": OVERALL_RATING_WEIGHTS,
+        "tier_distribution": [
+            {"tier": t[0], "pct": int(round(t[1] * 100)), "band": f"{t[2]}–{t[3]}"}
+            for t in RADAR_TIER_WEIGHTS
+        ],
+        "scores_by_player": scores_by_player,
+        "ranks_by_player": ranks_by_player,
+        "overall_ratings_by_player": overall_ratings_by_player,
+    }
 
 
 @profile_bp.route('/api/player-profile/options')
@@ -150,6 +318,7 @@ def api_player_profile():
             all_rows = rows
 
         benchmarks = compute_benchmarks(all_rows)
+        radar_meta = compute_radar_rankings(all_rows, benchmarks)
 
         buckets = {"overall": None, "nine_side": None, "seven_side": None}
         for r in rows:
@@ -160,6 +329,12 @@ def api_player_profile():
                 buckets["nine_side"] = r
             elif pitch == 7:
                 buckets["seven_side"] = r
+
+        overall_apps = int((buckets["overall"] or {}).get("apps") or 0)
+        eligible_radar = overall_apps >= 10
+        player_radar_scores = radar_meta["scores_by_player"].get(player_id) if eligible_radar else None
+        player_radar_ranks = radar_meta["ranks_by_player"].get(player_id) if eligible_radar else None
+        player_overall_rating = radar_meta["overall_ratings_by_player"].get(player_id) if eligible_radar else None
 
         combos_sql = apply_year_filter(load_sql_query('player_profile_combos.sql'), year)
         cursor.execute(combos_sql, (player_id,))
@@ -212,6 +387,18 @@ def api_player_profile():
             "year": year,
             "buckets": buckets,
             "benchmarks": benchmarks,
+            "radar": {
+                "eligible": eligible_radar,
+                "min_apps_required": radar_meta["min_apps_required"],
+                "overall_apps": overall_apps,
+                "eligible_count": radar_meta["eligible_count"],
+                "ranges": radar_meta["ranges"],
+                "overall_weights": radar_meta["overall_weights"],
+                "tier_distribution": radar_meta["tier_distribution"],
+                "scores": player_radar_scores,
+                "ranks": player_radar_ranks,
+                "overall_rating": player_overall_rating,
+            },
             "combos": {
                 "best_win": combo_row.get("best_win") or [],
                 "best_unbeaten": combo_row.get("best_unbeaten") or [],

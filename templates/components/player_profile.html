@@ -24,12 +24,36 @@
             margin: 0 0 8px;
             font-size: 0.92rem;
             font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
         .profile-radar-wrap {
             display: grid;
             grid-template-columns: minmax(280px, 440px) 1fr;
             gap: 14px;
             align-items: center;
+        }
+        .radar-canvas-box {
+            position: relative;
+            height: 290px;
+        }
+        .radar-center-score {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: #0f172a;
+            background: rgba(255, 255, 255, 0.72);
+            border-radius: 999px;
+            padding: 4px 10px;
+            line-height: 1;
+            pointer-events: none;
+            user-select: none;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
         }
         .radar-meta-list {
             display: grid;
@@ -43,21 +67,43 @@
             padding: 8px 10px;
         }
         .radar-metric-pill .label {
-            font-size: 0.76rem;
-            font-weight: 700;
-            color: #475569;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #334155;
             display: block;
+            letter-spacing: 0.3px;
+        }
+        .radar-metric-pill .score-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: 2px;
         }
         .radar-metric-pill .score {
-            font-size: 1.05rem;
+            font-size: 1.08rem;
             font-weight: 900;
             color: #0284c7;
+        }
+        .radar-metric-pill .rank-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #64748b;
         }
         .radar-metric-pill .formula {
             font-size: 0.68rem;
             color: #64748b;
             display: block;
             margin-top: 2px;
+        }
+        .radar-ineligible-box {
+            padding: 24px 18px;
+            text-align: center;
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 8px;
+            color: #475569;
+            font-size: 0.88rem;
         }
         .profile-stats-table {
             width: 100%;
@@ -185,12 +231,16 @@
     <div id="profile-header-banner" style="margin-bottom: 12px; font-weight: 800; font-size: 1.05rem;"></div>
 
     <div class="profile-card" style="margin-bottom: 14px;">
-        <h4>Hexagon Attribute Radar — Overall (Base 30 / 0–100 Index)</h4>
-        <div class="profile-radar-wrap">
-            <div style="position: relative; height: 290px;">
-                <canvas id="profile-radar-canvas"></canvas>
+        <h4>
+            <span id="profile-radar-title">Hexagon Attribute Radar</span>
+        </h4>
+        <div id="profile-radar-content">
+            <div class="profile-radar-wrap">
+                <div class="radar-canvas-box">
+                    <canvas id="profile-radar-canvas"></canvas>
+                </div>
+                <div id="profile-radar-breakdown" class="radar-meta-list"></div>
             </div>
-            <div id="profile-radar-breakdown" class="radar-meta-list"></div>
         </div>
     </div>
 
@@ -214,120 +264,98 @@
     let profileRadarChart = null;
     let latestProfilePayload = null;
 
-    const RADAR_BASE_SCORE = 30;
-    const RADAR_CEILING_SCORE = 98;
+    const RADAR_AXIS_META = [
+        { key: 'attacking',     label: 'ATTACKING',     formula: 'Goal & Goal% & Assist & Assist%' },
+        { key: 'defense',       label: 'DEFENSE',       formula: 'GC% & Clean Sheet & Own Goal' },
+        { key: 'playmaking',    label: 'PLAYMAKING',    formula: 'Assist & Assist% & Unbeaten%' },
+        { key: 'result_impact', label: 'RESULT IMPACT', formula: 'Unbeaten% & Win%' },
+        { key: 'momentum',      label: 'MOMENTUM',      formula: 'Win Streak & Unbeaten Streak' },
+        { key: 'availability',  label: 'AVAILABILITY',  formula: 'Appearances' }
+    ];
 
-    function clamp100(v) {
-        return Math.max(0, Math.min(100, Number(v) || 0));
-    }
-
-    function applyCurve(rawScore, base = RADAR_BASE_SCORE, ceiling = RADAR_CEILING_SCORE) {
-        const norm = clamp100(rawScore) / 100;
-        return Math.round(clamp100(base + norm * (ceiling - base)));
-    }
-
-    function computeHexagonMetrics(bucket, benchmark) {
-        if (!bucket) {
-            return {
-                scores: [0, 0, 0, 0, 0, 0],
-                details: []
-            };
-        }
-        const bm = benchmark || {};
-        const apps = Number(bucket.apps || 0);
-        const wins = Number(bucket.wins || 0);
-        const goals = Number(bucket.goals || 0);
-        const assists = Number(bucket.assists || 0);
-        const goalRate = Number(bucket.goal_rate || 0);
-        const assistRate = Number(bucket.assist_rate || 0);
-        const winRate = bucket.win_rate !== undefined && bucket.win_rate !== null
-            ? Number(bucket.win_rate)
-            : (apps > 0 ? wins / apps : 0);
-        const unbeatenRate = Number(bucket.unbeaten_rate || 0);
-        const gcRate = Number(bucket.gc_rate || 0);
-        const cleanSheets = Number(bucket.clean_sheets || 0);
-        const ownGoals = Number(bucket.own_goals || 0);
-        const winStreak = Number(bucket.win_streak || 0);
-        const unbeatenStreak = Number(bucket.unbeaten_streak || 0);
-
-        const maxGoals = Math.max(Number(bm.max_goals || 5), 1);
-        const maxAssists = Math.max(Number(bm.max_assists || 5), 1);
-        const maxGoalRate = Math.max(Number(bm.max_goal_rate || 0.5), 0.1);
-        const maxAssistRate = Math.max(Number(bm.max_assist_rate || 0.5), 0.1);
-        const maxGcRate = Math.max(Number(bm.max_gc_rate || 4.0), 1.0);
-        const maxCleanSheets = Math.max(Number(bm.max_clean_sheets || 5), 1);
-        const maxWinStreak = Math.max(Number(bm.max_win_streak || 5), 1);
-        const maxUnbeatenStreak = Math.max(Number(bm.max_unbeaten_streak || 8), 1);
-        const maxApps = Math.max(Number(bm.max_apps || 10), 1);
-
-        const goalCountScore = clamp100((goals / maxGoals) * 100);
-        const assistCountScore = clamp100((assists / maxAssists) * 100);
-        const goalPctScore = clamp100((goalRate / maxGoalRate) * 100);
-        const assistPctScore = clamp100((assistRate / maxAssistRate) * 100);
-        const winPctScore = clamp100(winRate * 100);
-        const unbeatenPctScore = clamp100(unbeatenRate * 100);
-        const winStreakScore = clamp100((winStreak / maxWinStreak) * 100);
-        const unbeatenStreakScore = clamp100((unbeatenStreak / maxUnbeatenStreak) * 100);
-
-        const lowGcScore = clamp100(Math.pow(1 - Math.min(gcRate, maxGcRate) / maxGcRate, 0.65) * 100);
-        const csScore = clamp100((cleanSheets / maxCleanSheets) * 100);
-        const ogPenalty = ownGoals * 3;
-
-        const rawAttacking = clamp100(
-            0.35 * goalCountScore + 0.35 * goalPctScore + 0.15 * assistCountScore + 0.15 * assistPctScore
-        );
-        const rawPlaymaking = clamp100(
-            0.40 * assistCountScore + 0.40 * assistPctScore + 0.20 * unbeatenPctScore
-        );
-        const rawResultImpact = clamp100(
-            0.70 * unbeatenPctScore + 0.30 * winPctScore
-        );
-        const rawDefense = clamp100(
-            (0.80 * lowGcScore + 0.20 * csScore) * 1.15 - ogPenalty
-        );
-        const rawMomentum = clamp100(
-            0.60 * winStreakScore + 0.40 * unbeatenStreakScore
-        );
-        const rawAvailability = clamp100((apps / maxApps) * 100);
-
-        const attacking = applyCurve(rawAttacking);
-        const playmaking = applyCurve(rawPlaymaking);
-        const resultImpact = applyCurve(rawResultImpact);
-        const defense = applyCurve(rawDefense);
-        const momentum = applyCurve(rawMomentum);
-        const availability = applyCurve(rawAvailability);
-
-        return {
-            scores: [attacking, playmaking, resultImpact, defense, momentum, availability],
-            details: [
-                { label: 'Attacking', score: attacking, formula: 'Goals 35% + Goal% 35% + Assist 15% + Assist% 15%' },
-                { label: 'Playmaking', score: playmaking, formula: 'Assists 40% + Assist% 40% + Unbeaten% 20%' },
-                { label: 'Result Impact', score: resultImpact, formula: 'Unbeaten% 70% + Win% 30%' },
-                { label: 'Defense', score: defense, formula: '(GC% 80% + CS 20%)×1.15 - OG×3' },
-                { label: 'Momentum', score: momentum, formula: `Win Streak 60% (${winStreak}) + Unbeaten Streak 40% (${unbeatenStreak})` },
-                { label: 'Availability', score: availability, formula: `Apps (${apps})` }
-            ]
+    function calcWeightedAverage(scoresObj, weightsObj) {
+        if (!scoresObj) return null;
+        const w = weightsObj || {
+            attacking: 0.20,
+            defense: 0.20,
+            playmaking: 0.22,
+            result_impact: 0.22,
+            momentum: 0.08,
+            availability: 0.08
         };
+        let sum = 0;
+        for (const m of RADAR_AXIS_META) {
+            sum += Number(scoresObj[m.key] || 0) * Number(w[m.key] || 0);
+        }
+        return sum.toFixed(1);
     }
 
-    function renderHexagonRadar(bucket, benchmark) {
+    function renderHexagonRadar(bucket, radarData) {
+        const titleEl = document.getElementById('profile-radar-title');
+        const contentEl = document.getElementById('profile-radar-content');
+        if (!contentEl) return;
+
+        const overallApps = Number((bucket && bucket.apps) || (radarData && radarData.overall_apps) || 0);
+        const minApps = Number((radarData && radarData.min_apps_required) || 10);
+        const eligible = !!(radarData && radarData.eligible && radarData.scores);
+        const eligibleCount = Number((radarData && radarData.eligible_count) || 0);
+
+        if (titleEl) {
+            titleEl.textContent = 'Hexagon Attribute Radar';
+        }
+
+        if (!eligible) {
+            if (profileRadarChart) {
+                profileRadarChart.destroy();
+                profileRadarChart = null;
+            }
+            contentEl.innerHTML = `
+                <div class="radar-ineligible-box">
+                    目前 OVERALL 出賽 <strong>${overallApps}</strong> 場，未達 <strong>${minApps}</strong> 場門檻，暫不產生六邊形能力分數。
+                </div>
+            `;
+            return;
+        }
+
+        const scoresObj = radarData.scores || {};
+        const ranksObj = radarData.ranks || {};
+        const overallRating = radarData.overall_rating !== null && radarData.overall_rating !== undefined
+            ? Number(radarData.overall_rating).toFixed(1)
+            : calcWeightedAverage(scoresObj, radarData.overall_weights);
+
+        contentEl.innerHTML = `
+            <div class="profile-radar-wrap">
+                <div class="radar-canvas-box">
+                    <canvas id="profile-radar-canvas"></canvas>
+                    <div class="radar-center-score">${overallRating}</div>
+                </div>
+                <div id="profile-radar-breakdown" class="radar-meta-list"></div>
+            </div>
+        `;
+
         const canvas = document.getElementById('profile-radar-canvas');
         const breakdownEl = document.getElementById('profile-radar-breakdown');
         if (!canvas || typeof Chart === 'undefined') return;
 
-        const { scores, details } = computeHexagonMetrics(bucket, benchmark);
-        const labels = ['Attacking', 'Playmaking', 'Result Impact', 'Defense', 'Momentum', 'Availability'];
+        const scores = RADAR_AXIS_META.map(m => Number(scoresObj[m.key] || 0));
+        const labels = RADAR_AXIS_META.map(m => m.label);
 
         if (breakdownEl) {
-            breakdownEl.innerHTML = details.length
-                ? details.map(d => `
+            breakdownEl.innerHTML = RADAR_AXIS_META.map(m => {
+                const sc = Number(scoresObj[m.key] || 0);
+                const rk = ranksObj[m.key];
+                const rankLabel = rk ? `#${rk}/${eligibleCount}` : '-';
+                return `
                     <div class="radar-metric-pill">
-                        <span class="label">${d.label}</span>
-                        <span class="score">${d.score}</span>
-                        <span class="formula">${d.formula}</span>
+                        <span class="label">${m.label}</span>
+                        <div class="score-row">
+                            <span class="score">${sc}</span>
+                            <span class="rank-tag">${rankLabel}</span>
+                        </div>
+                        <span class="formula">${m.formula}</span>
                     </div>
-                `).join('')
-                : '<div style="color:#94a3b8;font-size:0.82rem;">尚無雷達圖資料</div>';
+                `;
+            }).join('');
         }
 
         if (profileRadarChart) {
@@ -340,7 +368,7 @@
             data: {
                 labels,
                 datasets: [{
-                    label: 'Attribute Index (Overall)',
+                    label: 'Attribute Index',
                     data: scores,
                     fill: true,
                     backgroundColor: 'rgba(2, 132, 199, 0.22)',
@@ -358,7 +386,10 @@
                     r: {
                         min: 0,
                         max: 100,
-                        ticks: { stepSize: 20, display: false },
+                        ticks: {
+                            stepSize: 20,
+                            display: false
+                        },
                         grid: { color: '#cbd5e1' },
                         angleLines: { color: '#cbd5e1' },
                         pointLabels: {
@@ -509,8 +540,7 @@
             `${playerName} — ${yearLabel}`;
 
         const b = data.buckets || {};
-        const bm = data.benchmarks || {};
-        renderHexagonRadar(b.overall, bm.overall);
+        renderHexagonRadar(b.overall, data.radar);
 
         document.getElementById('profile-buckets-grid').innerHTML =
             renderBucketCard('OVERALL', b.overall) +
