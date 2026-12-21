@@ -1,0 +1,69 @@
+            "attacking": clamp100(0.32 * goal_cnt_s + 0.32 * goal_pct_s + 0.18 * assist_cnt_s + 0.18 * assist_pct_s),
+            "playmaking": clamp100(0.35 * assist_cnt_s + 0.40 * assist_pct_s + 0.25 * unbeaten_pct_s),
+            "result_impact": clamp100(0.65 * unbeaten_pct_s + 0.35 * win_pct_s),
+            "defense": clamp100((0.80 * low_gc_s + 0.20 * cs_s) * 1.15 - og_penalty),
+            "momentum": clamp100(0.60 * ws_s + 0.40 * ubs_s),
+            "availability": clamp100((apps / max_apps) * 100.0),
+			
+
+RADAR_RANGES = {
+    "attacking": (55, 96),
+    "defense": (55, 95),
+    "playmaking": (50, 94),
+    "result_impact": (50, 98),
+    "momentum": (60, 97),
+    "availability": (50, 97),
+}
+
+OVERALL_RATING_WEIGHTS = {
+    "attacking": 0.18,
+    "defense": 0.18,
+    "playmaking": 0.22,
+    "result_impact": 0.22,
+    "momentum": 0.10,
+    "availability": 0.10,
+}
+
+
+			
+Attacking (55-96): 
+Goal 32%, Goal%, Assist 18% & Assist% 
+
+Defense (55-95):
+GC% 80% & CS 20% - OG
+
+Playmaking (50-94):
+Assist 35%, Assist% 40% & Unbeaten 25%
+
+Result Impact (50-98)
+Unbeaten 65% & Win% 35%
+
+Momentum (60-97):
+Win Streak 60% & Unbeaten Streak 40%
+
+Availability (50-97):
+Appearances
+
+
+
+比例分層（最大餘額法對齊總人數）：
+
+第 1 層（前 8%）：90 ~ 該軸上限（如 96/98/99）
+
+第 2 層（次 18%）：80 ~ 89
+
+第 3 層（次 36%）：70 ~ 79
+
+第 4 層（次 30%）：60 ~ 69
+
+第 5 層（後 8%）：該軸底分（如 50/55/60）~ 59
+
+
+
+Overall Avg :
+	Attacking - 22%
+	Defense - 22%
+	Playmaking - 22%
+	Result Impact - 22%
+	Momentum - 7%
+	Availability - 5%

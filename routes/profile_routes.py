@@ -7,7 +7,7 @@ from routes.db import get_db_connection
 profile_bp = Blueprint('profile_bp', __name__)
 
 RADAR_RANGES = {
-    "attacking": (55, 95),
+    "attacking": (55, 96),
     "defense": (55, 95),
     "playmaking": (50, 94),
     "result_impact": (50, 98),
@@ -16,19 +16,19 @@ RADAR_RANGES = {
 }
 
 OVERALL_RATING_WEIGHTS = {
-    "attacking": 0.18,
-    "defense": 0.18,
+    "attacking": 0.22,
+    "defense": 0.22,
     "playmaking": 0.22,
     "result_impact": 0.22,
-    "momentum": 0.10,
-    "availability": 0.10,
+    "momentum": 0.07,
+    "availability": 0.05,
 }
 
 RADAR_TIER_WEIGHTS = [
     ("t1", 0.08, 90, 100),
     ("t2", 0.18, 80, 89),
-    ("t3", 0.33, 70, 79),
-    ("t4", 0.33, 60, 69),
+    ("t3", 0.36, 70, 79),
+    ("t4", 0.30, 60, 69),
     ("t5", 0.08, 0, 59),
 ]
 
@@ -112,7 +112,7 @@ def compute_benchmarks(all_rows):
 
 
 def _allocate_tier_counts(total_n):
-    """使用最大餘額法將 8% / 18% / 33% / 33% / 8% 分配成總和為 total_n 的整數。"""
+    """使用最大餘額法將 8% / 18% / 36% / 30% / 8% 分配成總和為 total_n 的整數。"""
     if total_n <= 0:
         return [0, 0, 0, 0, 0]
     exact = [total_n * w[1] for w in RADAR_TIER_WEIGHTS]
@@ -122,6 +122,26 @@ def _allocate_tier_counts(total_n):
     for idx in order[:remainder]:
         counts[idx] += 1
     return counts
+
+
+def compute_own_goal_penalty(og):
+    """
+    Own Goal 階梯式扣分：
+    - 1 球: -1
+    - 2~3 球: -2
+    - 4~5 球: -3
+    - >5 球: -4
+    """
+    og = int(og or 0)
+    if og <= 0:
+        return 0.0
+    if og == 1:
+        return 1.0
+    if og <= 3:
+        return 2.0
+    if og <= 5:
+        return 3.0
+    return 4.0
 
 
 def compute_overall_rating(scores):
@@ -135,7 +155,7 @@ def compute_overall_rating(scores):
 def compute_radar_rankings(all_rows, benchmarks):
     """
     僅針對 OVERALL apps >= 10 的球員計算六邊形分數，
-    並依各軸排名按 8% / 18% / 33% / 33% / 8% 分配至自訂 Range。
+    並依各軸排名按 8% / 18% / 36% / 30% / 8% 分配至自訂 Range。
     """
     overall_bm = (benchmarks or {}).get("overall") or {}
     max_goals = max(float(overall_bm.get("max_goals", 5)), 1.0)
@@ -181,7 +201,7 @@ def compute_radar_rankings(all_rows, benchmarks):
         unbeaten_pct_s = clamp100(unbeaten_rate * 100.0)
         low_gc_s = clamp100(((1.0 - min(gc_rate, max_gc_rate) / max_gc_rate) ** 0.65) * 100.0)
         cs_s = clamp100((cs / max_cs) * 100.0)
-        og_penalty = og * 3.0
+        og_penalty = compute_own_goal_penalty(og)
         ws_s = clamp100((ws / max_ws) * 100.0)
         ubs_s = clamp100((ubs / max_ubs) * 100.0)
 
@@ -191,7 +211,7 @@ def compute_radar_rankings(all_rows, benchmarks):
             "attacking": clamp100(0.32 * goal_cnt_s + 0.32 * goal_pct_s + 0.18 * assist_cnt_s + 0.18 * assist_pct_s),
             "playmaking": clamp100(0.35 * assist_cnt_s + 0.40 * assist_pct_s + 0.25 * unbeaten_pct_s),
             "result_impact": clamp100(0.65 * unbeaten_pct_s + 0.35 * win_pct_s),
-            "defense": clamp100((0.80 * low_gc_s + 0.20 * cs_s) * 1.15 - og_penalty),
+            "defense": clamp100((0.80 * low_gc_s + 0.20 * cs_s) * 1 - og_penalty),
             "momentum": clamp100(0.60 * ws_s + 0.40 * ubs_s),
             "availability": clamp100((apps / max_apps) * 100.0),
         }

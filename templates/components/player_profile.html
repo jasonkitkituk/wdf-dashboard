@@ -264,24 +264,25 @@
     let profileRadarChart = null;
     let latestProfilePayload = null;
 
+    // 順時針順序：正上 ATTACKING -> 右上 PLAYMAKING -> 右下 RESULT IMPACT -> 正下 DEFENSE -> 左下 AVAILABILITY -> 左上 MOMENTUM
     const RADAR_AXIS_META = [
         { key: 'attacking',     label: 'ATTACKING',     formula: 'Goal & Goal% & Assist & Assist%' },
-        { key: 'defense',       label: 'DEFENSE',       formula: 'GC% & Clean Sheet & Own Goal' },
         { key: 'playmaking',    label: 'PLAYMAKING',    formula: 'Assist & Assist% & Unbeaten%' },
         { key: 'result_impact', label: 'RESULT IMPACT', formula: 'Unbeaten% & Win%' },
-        { key: 'momentum',      label: 'MOMENTUM',      formula: 'Win Streak & Unbeaten Streak' },
-        { key: 'availability',  label: 'AVAILABILITY',  formula: 'Appearances' }
+        { key: 'defense',       label: 'DEFENSE',       formula: 'GC% & Clean Sheet & Own Goal' },
+        { key: 'availability',  label: 'AVAILABILITY',  formula: 'Appearances' },
+        { key: 'momentum',      label: 'MOMENTUM',      formula: 'Win Streak & Unbeaten Streak' }
     ];
 
     function calcWeightedAverage(scoresObj, weightsObj) {
         if (!scoresObj) return null;
         const w = weightsObj || {
-            attacking: 0.20,
-            defense: 0.20,
+            attacking: 0.22,
+            defense: 0.22,
             playmaking: 0.22,
             result_impact: 0.22,
-            momentum: 0.08,
-            availability: 0.08
+            momentum: 0.07,
+            availability: 0.05
         };
         let sum = 0;
         for (const m of RADAR_AXIS_META) {
@@ -311,7 +312,7 @@
             }
             contentEl.innerHTML = `
                 <div class="radar-ineligible-box">
-                    目前 OVERALL 出賽 <strong>${overallApps}</strong> 場，未達 <strong>${minApps}</strong> 場門檻，暫不產生六邊形能力分數。
+                    Currently, OVERALL has played <strong>${overallApps}</strong> games and has not reached the <strong>${minApps}</strong> game threshold. Hexagon attribute scores will not be generated at this time.
                 </div>
             `;
             return;
@@ -492,7 +493,7 @@
 
     function renderBreakdownTable(rows, firstColLabel) {
         if (!rows || rows.length === 0) {
-            return '<div style="color:#94a3b8;font-size:0.82rem;">尚無紀錄</div>';
+            return '<div style="color:#94a3b8;font-size:0.82rem;">No Records</div>';
         }
         return `
             <div class="venue-header">
