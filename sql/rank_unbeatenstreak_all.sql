@@ -59,7 +59,7 @@ ranked AS (
         unbeaten_streak,
         DENSE_RANK() OVER (
             PARTITION BY pitch_aside
-            ORDER BY unbeaten_streak DESC, appearances DESC, player_name ASC
+            ORDER BY unbeaten_streak DESC, appearances ASC, player_name ASC
         ) AS rank
     FROM player_streaks
     WHERE (pitch_aside IS NULL AND appearances >= 10)
@@ -81,7 +81,7 @@ bucket_json AS (
                 'unbeaten_streak', unbeaten_streak,
                 'appearances', appearances
             )
-            ORDER BY rank ASC, appearances DESC, player_name ASC
+            ORDER BY rank ASC, appearances ASC, player_name ASC
         ) AS items
     FROM top10
     GROUP BY pitch_aside
