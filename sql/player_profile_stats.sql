@@ -152,6 +152,7 @@ enriched AS (
         b.*,
         COALESCE(ms.max_win_streak, 0) AS win_streak,
         COALESCE(mus.max_unbeaten_streak, 0) AS unbeaten_streak,
+        ROUND((b.wins * 3 + b.draws * 1)::NUMERIC / NULLIF(b.apps, 0), 2) AS avg_point,
         ROUND(b.wins::NUMERIC / NULLIF(b.apps, 0), 4) AS win_rate,
         ROUND(b.goals::NUMERIC / NULLIF(b.apps, 0), 2) AS goal_rate,
         ROUND(b.assists::NUMERIC / NULLIF(b.apps, 0), 2) AS assist_rate,
@@ -199,6 +200,9 @@ ranked AS (
         RANK() OVER (PARTITION BY pitch_aside ORDER BY win_streak DESC, apps ASC, player_name ASC) AS ws_rank,
         COUNT(*) OVER (PARTITION BY pitch_aside) AS ws_total,
 
+        RANK() OVER (PARTITION BY pitch_aside ORDER BY unbeaten_streak DESC, apps ASC, player_name ASC) AS ubs_rank,
+        COUNT(*) OVER (PARTITION BY pitch_aside) AS ubs_total,
+
         RANK() OVER (PARTITION BY pitch_aside ORDER BY clean_sheets DESC, apps ASC, player_name ASC) AS cs_rank,
         COUNT(*) OVER (PARTITION BY pitch_aside) AS cs_total,
 
@@ -206,6 +210,13 @@ ranked AS (
         COUNT(*) OVER (PARTITION BY pitch_aside) AS og_total,
 
         -- 率值排名（僅計達門檻者：Overall/9-a-side >= 10, 7-a-side >= 3）
+        CASE WHEN meets_rate_threshold THEN
+            RANK() OVER (PARTITION BY pitch_aside, meets_rate_threshold ORDER BY avg_point DESC, wins DESC, player_name ASC)
+        END AS avg_point_rank,
+        CASE WHEN meets_rate_threshold THEN
+            COUNT(*) OVER (PARTITION BY pitch_aside, meets_rate_threshold)
+        END AS avg_point_total,
+
         CASE WHEN meets_rate_threshold THEN
             RANK() OVER (PARTITION BY pitch_aside, meets_rate_threshold ORDER BY goal_rate DESC, goals DESC, player_name ASC)
         END AS goal_rate_rank,

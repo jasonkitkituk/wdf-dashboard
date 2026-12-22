@@ -432,7 +432,7 @@ def api_rank_avgpoint_all():
         cursor.execute(sql_query, (None, None, threshold_overall))
         avgpoint_overall = cursor.fetchall()
 
-        cursor.execute(sql_query, (9, 9, threshold_7side))
+        cursor.execute(sql_query, (9, 9, threshold_9side))
         avgpoint_9side = cursor.fetchall()
 
         cursor.execute(sql_query, (7, 7, threshold_7side))

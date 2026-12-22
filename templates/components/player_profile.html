@@ -277,9 +277,9 @@
     function calcWeightedAverage(scoresObj, weightsObj) {
         if (!scoresObj) return null;
         const w = weightsObj || {
-            attacking: 0.22,
-            defense: 0.22,
-            playmaking: 0.22,
+            attacking: 0.23,
+            defense: 0.23,
+            playmaking: 0.20,
             result_impact: 0.22,
             momentum: 0.07,
             availability: 0.05
@@ -445,21 +445,23 @@
         }
         const ok = !!b.meets_rate_threshold;
         const rowsHtml = [
-            renderStatRow('Appearances',   `<strong>${b.apps}</strong>`,                        fmtRankText(b.apps_rank, b.apps_total)),
-            renderStatRow('Win',           `<strong>${b.wins}</strong>`,                        fmtRankText(b.wins_rank, b.wins_total)),
-            renderStatRow('Draw',          `<strong>${b.draws}</strong>`,                       fmtRankText(b.draws_rank, b.draws_total)),
-            renderStatRow('Lose',          `<strong class="lose-val">${b.losses}</strong>`,     fmtRankText(b.losses_rank, b.losses_total), 'lose-rank'),
-            renderStatRow('Goals',         `<strong>${b.goals}</strong>`,                       fmtRankText(b.goal_rank, b.goal_total)),
-            renderStatRow('Goal Rate',     fmtRateText(b.goal_rate, ok),                        ok ? fmtRankText(b.goal_rate_rank, b.goal_rate_total) : '-/--'),
-            renderStatRow('Assists',       `<strong>${b.assists}</strong>`,                     fmtRankText(b.assist_rank, b.assist_total)),
-            renderStatRow('Assist Rate',   fmtRateText(b.assist_rate, ok),                      ok ? fmtRankText(b.assist_rate_rank, b.assist_rate_total) : '-/--'),
-            renderStatRow('G+A',           `<strong>${b.ga}</strong>`,                          fmtRankText(b.ga_rank, b.ga_total)),
-            renderStatRow('G+A Rate',      fmtRateText(b.ga_rate, ok),                          ok ? fmtRankText(b.ga_rate_rank, b.ga_rate_total) : '-/--'),
-            renderStatRow('Unbeaten Rate', fmtRateText(b.unbeaten_rate, ok),                    ok ? fmtRankText(b.unbeaten_rate_rank, b.unbeaten_rate_total) : '-/--'),
-            renderStatRow('GC Rate',       fmtRateText(b.gc_rate, ok),                          ok ? fmtRankText(b.gc_rate_rank, b.gc_rate_total) : '-/--'),
-            renderStatRow('Max Win Streak',`<strong>${b.win_streak}</strong>`,                  fmtRankText(b.ws_rank, b.ws_total)),
-            renderStatRow('Clean Sheets',  `<strong>${b.clean_sheets}</strong>`,                fmtRankText(b.cs_rank, b.cs_total)),
-            renderStatRow('Own Goals',     `<strong>${b.own_goals}</strong>`,                   fmtRankText(b.og_rank, b.og_total))
+            renderStatRow('Appearances',         `<strong>${b.apps}</strong>`,                        fmtRankText(b.apps_rank, b.apps_total)),
+            renderStatRow('Win',                 `<strong>${b.wins}</strong>`,                        fmtRankText(b.wins_rank, b.wins_total)),
+            renderStatRow('Draw',                `<strong>${b.draws}</strong>`,                       fmtRankText(b.draws_rank, b.draws_total)),
+            renderStatRow('Lose',                `<strong class="lose-val">${b.losses}</strong>`,     fmtRankText(b.losses_rank, b.losses_total), 'lose-rank'),
+            renderStatRow('Avg Point',           fmtRateText(b.avg_point, ok),                        ok ? fmtRankText(b.avg_point_rank, b.avg_point_total) : '-/--'),
+            renderStatRow('Goals',               `<strong>${b.goals}</strong>`,                       fmtRankText(b.goal_rank, b.goal_total)),
+            renderStatRow('Goal Rate',           fmtRateText(b.goal_rate, ok),                        ok ? fmtRankText(b.goal_rate_rank, b.goal_rate_total) : '-/--'),
+            renderStatRow('Assists',             `<strong>${b.assists}</strong>`,                     fmtRankText(b.assist_rank, b.assist_total)),
+            renderStatRow('Assist Rate',         fmtRateText(b.assist_rate, ok),                      ok ? fmtRankText(b.assist_rate_rank, b.assist_rate_total) : '-/--'),
+            renderStatRow('G+A',                 `<strong>${b.ga}</strong>`,                          fmtRankText(b.ga_rank, b.ga_total)),
+            renderStatRow('G+A Rate',            fmtRateText(b.ga_rate, ok),                          ok ? fmtRankText(b.ga_rate_rank, b.ga_rate_total) : '-/--'),
+            renderStatRow('Unbeaten Rate',       fmtRateText(b.unbeaten_rate, ok),                    ok ? fmtRankText(b.unbeaten_rate_rank, b.unbeaten_rate_total) : '-/--'),
+            renderStatRow('GC Rate',             fmtRateText(b.gc_rate, ok),                          ok ? fmtRankText(b.gc_rate_rank, b.gc_rate_total) : '-/--'),
+            renderStatRow('Max Win Streak',      `<strong>${b.win_streak}</strong>`,                  fmtRankText(b.ws_rank, b.ws_total)),
+            renderStatRow('Max Unbeaten Streak', `<strong>${b.unbeaten_streak}</strong>`,             fmtRankText(b.ubs_rank, b.ubs_total)),
+            renderStatRow('Clean Sheets',        `<strong>${b.clean_sheets}</strong>`,                fmtRankText(b.cs_rank, b.cs_total)),
+            renderStatRow('Own Goals',           `<strong>${b.own_goals}</strong>`,                   fmtRankText(b.og_rank, b.og_total))
         ].join('');
 
         return `
