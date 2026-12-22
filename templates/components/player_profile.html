@@ -29,6 +29,17 @@
             justify-content: space-between;
             gap: 10px;
         }
+        .card-player-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #64748b;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 999px;
+            padding: 1px 7px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
         .profile-radar-wrap {
             display: grid;
             grid-template-columns: minmax(280px, 440px) 1fr;
@@ -233,6 +244,7 @@
     <div class="profile-card" style="margin-bottom: 14px;">
         <h4>
             <span id="profile-radar-title">Hexagon Attribute Radar</span>
+            <span class="card-player-tag" data-player-tag></span>
         </h4>
         <div id="profile-radar-content">
             <div class="profile-radar-wrap">
@@ -251,11 +263,17 @@
 
     <div class="profile-combo-grid" style="margin-bottom: 14px;">
         <div class="profile-card">
-            <h4>Team Color Breakdown</h4>
+            <h4>
+                <span>Team Color Breakdown</span>
+                <span class="card-player-tag" data-player-tag></span>
+            </h4>
             <div id="profile-team-color-stats"></div>
         </div>
         <div class="profile-card">
-            <h4>Venue Breakdown</h4>
+            <h4>
+                <span>Venue Breakdown</span>
+                <span class="card-player-tag" data-player-tag></span>
+            </h4>
             <div id="profile-venue-stats"></div>
         </div>
     </div>
@@ -263,6 +281,7 @@
     <script>
     let profileRadarChart = null;
     let latestProfilePayload = null;
+    let currentProfilePlayerName = '';
 
     // 順時針順序：正上 ATTACKING -> 右上 PLAYMAKING -> 右下 RESULT IMPACT -> 正下 DEFENSE -> 左下 AVAILABILITY -> 左上 MOMENTUM
     const RADAR_AXIS_META = [
@@ -273,6 +292,29 @@
         { key: 'availability',  label: 'AVAILABILITY',  formula: 'Appearances' },
         { key: 'momentum',      label: 'MOMENTUM',      formula: 'Win Streak & Unbeaten Streak' }
     ];
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function renderCardHeader(title, playerName = currentProfilePlayerName) {
+        const tagHtml = playerName
+            ? `<span class="card-player-tag">${escapeHtml(playerName)}</span>`
+            : '';
+        return `<h4><span>${title}</span>${tagHtml}</h4>`;
+    }
+
+    function syncAllPlayerTags(playerName) {
+        currentProfilePlayerName = playerName || '';
+        document.querySelectorAll('#player-profile [data-player-tag]').forEach(el => {
+            el.textContent = currentProfilePlayerName;
+            el.style.display = currentProfilePlayerName ? 'inline-block' : 'none';
+        });
+    }
 
     function calcWeightedAverage(scoresObj, weightsObj) {
         if (!scoresObj) return null;
@@ -304,6 +346,7 @@
         if (titleEl) {
             titleEl.textContent = 'Hexagon Attribute Radar';
         }
+        syncAllPlayerTags(currentProfilePlayerName);
 
         if (!eligible) {
             if (profileRadarChart) {
@@ -448,7 +491,7 @@
 
     function renderBucketCard(title, b) {
         if (!b) {
-            return `<div class="profile-card"><h4>${title}</h4><div style="color:#94a3b8;font-size:0.82rem;">尚無賽事紀錄</div></div>`;
+            return `<div class="profile-card">${renderCardHeader(title)}<div style="color:#94a3b8;font-size:0.82rem;">尚無賽事紀錄</div></div>`;
         }
         const ok = !!b.meets_rate_threshold;
         const unbeatenPctVal = (b.unbeaten_pct !== null && b.unbeaten_pct !== undefined)
@@ -478,7 +521,7 @@
 
         return `
             <div class="profile-card">
-                <h4>${title}</h4>
+                ${renderCardHeader(title)}
                 <table class="profile-stats-table">
                     <thead>
                         <tr>
@@ -498,11 +541,11 @@
     function renderComboCard(title, list, metricKey) {
         const rows = (list || []).map(item => `
             <div class="profile-row">
-                <span><strong>${item.partner_name}</strong> <span class="profile-rank">Apps ${item.apps} (W:${item.wins} D:${item.draws} L:${item.losses})</span></span>
+                <span><strong>${escapeHtml(item.partner_name)}</strong> <span class="profile-rank">Apps ${item.apps} (W:${item.wins} D:${item.draws} L:${item.losses})</span></span>
                 <strong>${Number(item[metricKey]).toFixed(2)}%</strong>
             </div>
         `).join('') || '<div style="color:#94a3b8;font-size:0.82rem;">無符合門檻（≥6場）拍檔</div>';
-        return `<div class="profile-card"><h4>${title}</h4>${rows}</div>`;
+        return `<div class="profile-card">${renderCardHeader(title)}${rows}</div>`;
     }
 
     function renderBreakdownTable(rows, firstColLabel) {
@@ -517,7 +560,7 @@
             </div>
             ${rows.map(r => `
                 <div class="profile-row venue-row">
-                    <strong>${r.label}</strong>
+                    <strong>${escapeHtml(r.label)}</strong>
                     <span class="profile-rank" style="margin-left:0;">Apps ${r.apps} (${r.wins}W/${r.draws}D/${r.losses}L)</span>
                     <strong class="col-winpct">${Number(r.win_pct || 0).toFixed(1)}%</strong>
                 </div>
@@ -531,7 +574,7 @@
         const pSel = document.getElementById('profile-player-select');
         const ySel = document.getElementById('profile-year-select');
 
-        pSel.innerHTML = (data.players || []).map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        pSel.innerHTML = (data.players || []).map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
         ySel.innerHTML = (data.years || ['all', '2026']).map(y =>
             `<option value="${y}">${y === 'all' ? 'All Time' : 'Year ' + y}</option>`
         ).join('');
@@ -545,11 +588,13 @@
         const year = document.getElementById('profile-year-select').value || 'all';
         if (!playerId) return;
 
+        const playerName = document.getElementById('profile-player-select').selectedOptions[0]?.textContent || '';
+        syncAllPlayerTags(playerName);
+
         const res = await fetch(`/api/player-profile?player_id=${playerId}&year=${encodeURIComponent(year)}`);
         const data = await res.json();
         latestProfilePayload = data;
 
-        const playerName = document.getElementById('profile-player-select').selectedOptions[0]?.textContent || '';
         const yearLabel = year === 'all' ? 'All Time' : `Year ${year}`;
         document.getElementById('profile-header-banner').textContent =
             `${playerName} — ${yearLabel}`;
