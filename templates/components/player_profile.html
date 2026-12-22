@@ -429,6 +429,13 @@
         return `<strong>${Number(val).toFixed(2)}</strong>`;
     }
 
+    function fmtPctText(val, meetsThreshold) {
+        if (!meetsThreshold || val === null || val === undefined) {
+            return '<span class="profile-rank" style="margin-left:0;">未達門檻</span>';
+        }
+        return `<strong>${Number(val).toFixed(2)}%</strong>`;
+    }
+
     function renderStatRow(label, valueHtml, rankText, rankClass = '') {
         return `
             <tr>
@@ -444,6 +451,10 @@
             return `<div class="profile-card"><h4>${title}</h4><div style="color:#94a3b8;font-size:0.82rem;">尚無賽事紀錄</div></div>`;
         }
         const ok = !!b.meets_rate_threshold;
+        const unbeatenPctVal = (b.unbeaten_pct !== null && b.unbeaten_pct !== undefined)
+            ? b.unbeaten_pct
+            : (b.unbeaten_rate !== null && b.unbeaten_rate !== undefined ? Number(b.unbeaten_rate) * 100 : null);
+
         const rowsHtml = [
             renderStatRow('Appearances',         `<strong>${b.apps}</strong>`,                        fmtRankText(b.apps_rank, b.apps_total)),
             renderStatRow('Win',                 `<strong>${b.wins}</strong>`,                        fmtRankText(b.wins_rank, b.wins_total)),
@@ -456,7 +467,8 @@
             renderStatRow('Assist Rate',         fmtRateText(b.assist_rate, ok),                      ok ? fmtRankText(b.assist_rate_rank, b.assist_rate_total) : '-/--'),
             renderStatRow('G+A',                 `<strong>${b.ga}</strong>`,                          fmtRankText(b.ga_rank, b.ga_total)),
             renderStatRow('G+A Rate',            fmtRateText(b.ga_rate, ok),                          ok ? fmtRankText(b.ga_rate_rank, b.ga_rate_total) : '-/--'),
-            renderStatRow('Unbeaten Rate',       fmtRateText(b.unbeaten_rate, ok),                    ok ? fmtRankText(b.unbeaten_rate_rank, b.unbeaten_rate_total) : '-/--'),
+            renderStatRow('Win%',                fmtPctText(b.win_pct, ok),                         ok ? fmtRankText(b.win_pct_rank, b.win_pct_total) : '-/--'),
+            renderStatRow('Unbeaten%',           fmtPctText(unbeatenPctVal, ok),                    ok ? fmtRankText(b.unbeaten_rate_rank, b.unbeaten_rate_total) : '-/--'),
             renderStatRow('GC Rate',             fmtRateText(b.gc_rate, ok),                          ok ? fmtRankText(b.gc_rate_rank, b.gc_rate_total) : '-/--'),
             renderStatRow('Max Win Streak',      `<strong>${b.win_streak}</strong>`,                  fmtRankText(b.ws_rank, b.ws_total)),
             renderStatRow('Max Unbeaten Streak', `<strong>${b.unbeaten_streak}</strong>`,             fmtRankText(b.ubs_rank, b.ubs_total)),

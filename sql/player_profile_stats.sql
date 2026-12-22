@@ -154,10 +154,12 @@ enriched AS (
         COALESCE(mus.max_unbeaten_streak, 0) AS unbeaten_streak,
         ROUND((b.wins * 3 + b.draws * 1)::NUMERIC / NULLIF(b.apps, 0), 2) AS avg_point,
         ROUND(b.wins::NUMERIC / NULLIF(b.apps, 0), 4) AS win_rate,
+        ROUND(b.wins::NUMERIC * 100 / NULLIF(b.apps, 0), 2) AS win_pct,
         ROUND(b.goals::NUMERIC / NULLIF(b.apps, 0), 2) AS goal_rate,
         ROUND(b.assists::NUMERIC / NULLIF(b.apps, 0), 2) AS assist_rate,
         ROUND(b.ga::NUMERIC / NULLIF(b.apps, 0), 2) AS ga_rate,
         ROUND((b.wins + b.draws)::NUMERIC / NULLIF(b.apps, 0), 2) AS unbeaten_rate,
+        ROUND((b.wins + b.draws)::NUMERIC * 100 / NULLIF(b.apps, 0), 2) AS unbeaten_pct,
         ROUND(b.gc::NUMERIC / NULLIF(b.apps, 0), 2) AS gc_rate,
         CASE
             WHEN b.pitch_aside = 7 THEN (b.apps >= 3)
@@ -216,6 +218,13 @@ ranked AS (
         CASE WHEN meets_rate_threshold THEN
             COUNT(*) OVER (PARTITION BY pitch_aside, meets_rate_threshold)
         END AS avg_point_total,
+
+        CASE WHEN meets_rate_threshold THEN
+            RANK() OVER (PARTITION BY pitch_aside, meets_rate_threshold ORDER BY win_pct DESC, wins DESC, player_name ASC)
+        END AS win_pct_rank,
+        CASE WHEN meets_rate_threshold THEN
+            COUNT(*) OVER (PARTITION BY pitch_aside, meets_rate_threshold)
+        END AS win_pct_total,
 
         CASE WHEN meets_rate_threshold THEN
             RANK() OVER (PARTITION BY pitch_aside, meets_rate_threshold ORDER BY goal_rate DESC, goals DESC, player_name ASC)
