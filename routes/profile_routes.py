@@ -16,9 +16,9 @@ RADAR_RANGES = {
 }
 
 OVERALL_RATING_WEIGHTS = {
-    "attacking": 0.22,
-    "defense": 0.22,
-    "playmaking": 0.22,
+    "attacking": 0.23,
+    "defense": 0.23,
+    "playmaking": 0.20,
     "result_impact": 0.22,
     "momentum": 0.07,
     "availability": 0.05,
@@ -208,9 +208,9 @@ def compute_radar_rankings(all_rows, benchmarks):
         raw_by_player[pid] = {
             "apps": apps,
             "player_name": r.get("player_name") or "",
-            "attacking": clamp100(0.32 * goal_cnt_s + 0.32 * goal_pct_s + 0.18 * assist_cnt_s + 0.18 * assist_pct_s),
-            "playmaking": clamp100(0.35 * assist_cnt_s + 0.40 * assist_pct_s + 0.25 * unbeaten_pct_s),
-            "result_impact": clamp100(0.65 * unbeaten_pct_s + 0.35 * win_pct_s),
+            "attacking": clamp100(0.15 * goal_cnt_s + 0.45 * goal_pct_s + 0.15 * assist_cnt_s + 0.30 * assist_pct_s),
+            "playmaking": clamp100(0.20 * assist_cnt_s + 0.60 * assist_pct_s + 0.20 * unbeaten_pct_s),
+            "result_impact": clamp100(0.50 * unbeaten_pct_s + 0.50 * win_pct_s),
             "defense": clamp100((0.80 * low_gc_s + 0.20 * cs_s) * 1 - og_penalty),
             "momentum": clamp100(0.60 * ws_s + 0.40 * ubs_s),
             "availability": clamp100((apps / max_apps) * 100.0),
