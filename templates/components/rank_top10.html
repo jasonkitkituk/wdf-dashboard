@@ -762,6 +762,51 @@
         </div>
     </div>
 
+    <!-- UNBEATEN STREAK 排行榜 -->
+    <div class="rank-custom-grid">
+        <div class="rank-card-box">
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-sub-title">Unbeaten Streak</div>
+            <div class="rank-table-header">
+                <span style="width: 35px; text-align: center;">#</span>
+                <span style="flex-grow: 1; padding-left: 6px;">Player</span>
+                <span style="width: 40px; text-align: center;">UBS</span>
+                <span style="width: 45px; text-align: center;">Apps</span>
+            </div>
+            <div class="rank-list-body" id="unbeatenstreak-rank-overall">
+                <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">載入中...</div>
+            </div>
+        </div>
+
+        <div class="rank-card-box">
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-sub-title">Unbeaten Streak</div>
+            <div class="rank-table-header">
+                <span style="width: 35px; text-align: center;">#</span>
+                <span style="flex-grow: 1; padding-left: 6px;">Player</span>
+                <span style="width: 40px; text-align: center;">UBS</span>
+                <span style="width: 45px; text-align: center;">Apps</span>
+            </div>
+            <div class="rank-list-body" id="unbeatenstreak-rank-9side">
+                <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">載入中...</div>
+            </div>
+        </div>
+
+        <div class="rank-card-box">
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-sub-title">Unbeaten Streak</div>
+            <div class="rank-table-header">
+                <span style="width: 35px; text-align: center;">#</span>
+                <span style="flex-grow: 1; padding-left: 6px;">Player</span>
+                <span style="width: 40px; text-align: center;">UBS</span>
+                <span style="width: 45px; text-align: center;">Apps</span>
+            </div>
+            <div class="rank-list-body" id="unbeatenstreak-rank-7side">
+                <div style="font-size: 0.8rem; color: #94a3b8; text-align: center; padding: 8px;">載入中...</div>
+            </div>
+        </div>
+    </div>
+
     <!-- CLEAN SHEET 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
@@ -897,21 +942,29 @@
             else if (rankNum === 2) rankColor = '#475569';
             else if (rankNum === 3) rankColor = '#b45309';
 
-            let valDisplay = row[valueKey];
-            if (isPct) valDisplay = Number(valDisplay).toFixed(2) + '%';
-            else if (typeof valDisplay === 'number' && !Number.isInteger(valDisplay)) valDisplay = Number(valDisplay).toFixed(2);
+            const rawVal = row[valueKey];
+            let valDisplay = rawVal ?? '';
+            if (isPct) {
+                valDisplay = Number(rawVal ?? 0).toFixed(2) + '%';
+            } else if (typeof rawVal === 'number' && !Number.isInteger(rawVal)) {
+                valDisplay = Number(rawVal).toFixed(2);
+            }
 
             let subValDisplay = '';
             if (valueKey === 'appearances') {
-                subValDisplay = row.wins !== undefined ? row.wins : '';
+                subValDisplay = row.wins ?? '';
+            } else if (valueKey === 'unbeaten_streak' || valueKey === 'win_streak') {
+                subValDisplay = row.appearances ?? row.apps ?? '';
             } else {
-                subValDisplay = row.appearances || row.goal_pct || row.assist_pct || row.ga_pct || row.wins || row.gc || '';
+                subValDisplay = row.appearances ?? row.apps ?? row.goal_pct ?? row.assist_pct ?? row.ga_pct ?? row.wins ?? row.gc ?? '';
             }
+
+            const playerName = row.player_name ?? row.name ?? '';
 
             html += `
                 <div class="rank-row-item">
-                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">${row.rank}</span>
-                    <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; font-weight: 600;" title="${row.player_name}">${row.player_name}</span>
+                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">${row.rank ?? rankNum}</span>
+                    <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; font-weight: 600;" title="${playerName}">${playerName}</span>
                     <span style="width: 50px; text-align: center; font-weight: 800; color: ${valueColor};">${valDisplay}</span>
                     <span style="width: 40px; text-align: center; color: #64748b;">${subValDisplay}</span>
                 </div>
@@ -937,15 +990,15 @@
             else if (rankNum === 2) rankColor = '#475569';
             else if (rankNum === 3) rankColor = '#b45309';
 
-            let valDisplay = Number(row.unbeaten_pct).toFixed(2) + '%';
+            const valDisplay = Number(row.unbeaten_pct ?? 0).toFixed(2) + '%';
 
             html += `
                 <div class="rank-row-item">
-                    <span style="font-weight: 800; width: 22px; text-align: center; color: ${rankColor};">${row.rank}</span>
+                    <span style="font-weight: 800; width: 22px; text-align: center; color: ${rankColor};">${row.rank ?? rankNum}</span>
                     <span style="flex-grow: 1; padding-left: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90px; font-weight: 600;" title="${row.player_name}">${row.player_name}</span>
                     <span style="width: 40px; text-align: center; font-weight: 800; color: #0284c7;">${valDisplay}</span>
-                    <span style="width: 25px; text-align: center; color: #16a34a; font-weight: 700;">${row.wins}</span>
-                    <span style="width: 25px; text-align: center; color: #d97706; font-weight: 700;">${row.draws}</span>
+                    <span style="width: 25px; text-align: center; color: #16a34a; font-weight: 700;">${row.wins ?? 0}</span>
+                    <span style="width: 25px; text-align: center; color: #d97706; font-weight: 700;">${row.draws ?? 0}</span>
                 </div>
             `;
         });
@@ -969,15 +1022,16 @@
             else if (rankNum === 2) rankColor = '#475569';
             else if (rankNum === 3) rankColor = '#b45309';
 
-            let astTotal = row.assists !== undefined ? row.assists : (row.ast !== undefined ? row.ast : 0);
-            let astPct = row.assist_pct !== undefined ? row.assist_pct : row.ast_pct;
-            let astPctDisplay = astPct !== undefined
+            const astTotal = row.assists ?? row.ast ?? 0;
+            const astPct = row.assist_pct ?? row.ast_pct;
+            const apps = row.appearances ?? row.apps ?? 0;
+            const astPctDisplay = astPct !== undefined && astPct !== null
                 ? Number(astPct).toFixed(2) + '%'
-                : (row.appearances ? (Number(astTotal) / row.appearances).toFixed(2) + '%' : '0.00%');
+                : (apps ? (Number(astTotal) / Number(apps)).toFixed(2) + '%' : '0.00%');
 
             html += `
                 <div class="rank-row-item">
-                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">${row.rank}</span>
+                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">${row.rank ?? rankNum}</span>
                     <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; font-weight: 600;" title="${row.player_name}">${row.player_name}</span>
                     <span style="width: 40px; text-align: center; font-weight: 800; color: #16a34a;">${astTotal}</span>
                     <span style="width: 50px; text-align: center; color: #0284c7; font-weight: 700;">${astPctDisplay}</span>
@@ -1004,14 +1058,15 @@
             else if (rankNum === 2) rankColor = '#475569';
             else if (rankNum === 3) rankColor = '#b45309';
 
-            let gaTotal = row.ga;
-            let gaPctDisplay = row.ga_pct !== undefined
+            const gaTotal = row.ga ?? 0;
+            const apps = row.appearances ?? row.apps ?? 0;
+            const gaPctDisplay = row.ga_pct !== undefined && row.ga_pct !== null
                 ? Number(row.ga_pct).toFixed(2)
-                : (row.appearances ? (Number(gaTotal) / row.appearances).toFixed(2) : '0.00');
+                : (apps ? (Number(gaTotal) / Number(apps)).toFixed(2) : '0.00');
 
             html += `
                 <div class="rank-row-item">
-                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">${row.rank}</span>
+                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">${row.rank ?? rankNum}</span>
                     <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; font-weight: 600;" title="${row.player_name}">${row.player_name}</span>
                     <span style="width: 40px; text-align: center; font-weight: 800; color: #16a34a;">${gaTotal}</span>
                     <span style="width: 50px; text-align: center; color: #0284c7; font-weight: 700;">${gaPctDisplay}</span>
@@ -1038,18 +1093,20 @@
             else if (rankNum === 2) rankColor = '#475569';
             else if (rankNum === 3) rankColor = '#b45309';
 
-           let rawPct = row.ga_pct !== undefined ? row.ga_pct : (row.gapct !== undefined ? row.gapct : null);
-            if (rawPct === null && row.ga !== undefined && row.appearances && row.appearances > 0) {
-                rawPct = Number(row.ga) / Number(row.appearances);
+            const apps = row.appearances ?? row.apps;
+            let rawPct = row.ga_pct ?? row.gapct ?? null;
+            if (rawPct === null && row.ga !== undefined && apps && Number(apps) > 0) {
+                rawPct = Number(row.ga) / Number(apps);
             }
 
-            let valDisplay = rawPct !== null && !isNaN(rawPct) ? Number(rawPct).toFixed(2) : '0.00';
-            let appsDisplay = row.appearances !== undefined ? row.appearances : (row.apps !== undefined ? row.apps : '-');
+            const valDisplay = rawPct !== null && !isNaN(rawPct) ? Number(rawPct).toFixed(2) : '0.00';
+            const appsDisplay = apps ?? '-';
+            const playerName = row.player_name ?? row.name ?? '';
 
             html += `
                 <div class="rank-row-item">
-                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">${row.rank}</span>
-                    <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; font-weight: 600;" title="${row.player_name || row.name}">${row.player_name || row.name}</span>
+                    <span style="font-weight: 800; width: 35px; text-align: center; color: ${rankColor};">${row.rank ?? rankNum}</span>
+                    <span style="flex-grow: 1; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; font-weight: 600;" title="${playerName}">${playerName}</span>
                     <span style="width: 50px; text-align: center; font-weight: 800; color: #0284c7;">${valDisplay}</span>
                     <span style="width: 40px; text-align: center; color: #64748b;">${appsDisplay}</span>
                 </div>
@@ -1190,6 +1247,17 @@
             });
     }
 
+    function fetchAllUnbeatenStreakRanks() {
+        const days = getRankDays();
+        fetch(`/api/rank-unbeatenstreak-all?days=${days}`)
+            .then(res => res.json())
+            .then(data => {
+                renderGenericRankTable('unbeatenstreak-rank-overall', data.overall, 'unbeaten_streak', '#0284c7');
+                renderGenericRankTable('unbeatenstreak-rank-9side', data.nine_side, 'unbeaten_streak', '#0284c7');
+                renderGenericRankTable('unbeatenstreak-rank-7side', data.seven_side, 'unbeaten_streak', '#0284c7');
+            });
+    }
+
     function fetchAllCleanSheetRanks() {
         const days = getRankDays();
         fetch(`/api/rank-cleansheet-all?days=${days}`)
@@ -1235,6 +1303,7 @@
         fetchAllGAPctRanks();
         fetchAllGCPctRanks();
         fetchAllWinStreakRanks();
+        fetchAllUnbeatenStreakRanks();
         fetchAllAppearancesRanks();
         fetchAllOwnGoalRanks();
         fetchAllCleanSheetRanks();
