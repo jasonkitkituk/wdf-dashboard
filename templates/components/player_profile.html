@@ -29,16 +29,31 @@
             justify-content: space-between;
             gap: 10px;
         }
+        .card-meta-badges {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
         .card-player-tag {
             font-size: 0.72rem;
             font-weight: 700;
-            color: #64748b;
+            color: #475569;
             background: #f1f5f9;
             border: 1px solid #e2e8f0;
             border-radius: 999px;
             padding: 1px 7px;
             white-space: nowrap;
-            flex-shrink: 0;
+        }
+        .card-year-tag {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #0369a1;
+            background: #e0f2fe;
+            border: 1px solid #bae6fd;
+            border-radius: 999px;
+            padding: 1px 6px;
+            white-space: nowrap;
         }
         .profile-radar-wrap {
             display: grid;
@@ -244,7 +259,7 @@
     <div class="profile-card" style="margin-bottom: 14px;">
         <h4>
             <span id="profile-radar-title">Hexagon Attribute Radar</span>
-            <span class="card-player-tag" data-player-tag></span>
+            <span class="card-meta-badges" data-card-meta></span>
         </h4>
         <div id="profile-radar-content">
             <div class="profile-radar-wrap">
@@ -265,14 +280,14 @@
         <div class="profile-card">
             <h4>
                 <span>Team Color Breakdown</span>
-                <span class="card-player-tag" data-player-tag></span>
+                <span class="card-meta-badges" data-card-meta></span>
             </h4>
             <div id="profile-team-color-stats"></div>
         </div>
         <div class="profile-card">
             <h4>
                 <span>Venue Breakdown</span>
-                <span class="card-player-tag" data-player-tag></span>
+                <span class="card-meta-badges" data-card-meta></span>
             </h4>
             <div id="profile-venue-stats"></div>
         </div>
@@ -282,6 +297,7 @@
     let profileRadarChart = null;
     let latestProfilePayload = null;
     let currentProfilePlayerName = '';
+    let currentProfileYearLabel = '';
 
     // 順時針順序：正上 ATTACKING -> 右上 PLAYMAKING -> 右下 RESULT IMPACT -> 正下 DEFENSE -> 左下 AVAILABILITY -> 左上 MOMENTUM
     const RADAR_AXIS_META = [
@@ -301,18 +317,31 @@
             .replace(/"/g, '&quot;');
     }
 
-    function renderCardHeader(title, playerName = currentProfilePlayerName) {
-        const tagHtml = playerName
+    function buildCardMetaBadgesHtml(playerName = currentProfilePlayerName, yearLabel = currentProfileYearLabel) {
+        const playerHtml = playerName
             ? `<span class="card-player-tag">${escapeHtml(playerName)}</span>`
             : '';
-        return `<h4><span>${title}</span>${tagHtml}</h4>`;
+        const yearHtml = yearLabel
+            ? `<span class="card-year-tag">${escapeHtml(yearLabel)}</span>`
+            : '';
+        return `${playerHtml}${yearHtml}`;
     }
 
-    function syncAllPlayerTags(playerName) {
+    function renderCardHeader(title, playerName = currentProfilePlayerName, yearLabel = currentProfileYearLabel) {
+        const badgesHtml = buildCardMetaBadgesHtml(playerName, yearLabel);
+        const metaWrap = badgesHtml
+            ? `<span class="card-meta-badges">${badgesHtml}</span>`
+            : '';
+        return `<h4><span>${title}</span>${metaWrap}</h4>`;
+    }
+
+    function syncAllCardMeta(playerName, yearLabel) {
         currentProfilePlayerName = playerName || '';
-        document.querySelectorAll('#player-profile [data-player-tag]').forEach(el => {
-            el.textContent = currentProfilePlayerName;
-            el.style.display = currentProfilePlayerName ? 'inline-block' : 'none';
+        currentProfileYearLabel = yearLabel || '';
+        const badgesHtml = buildCardMetaBadgesHtml(currentProfilePlayerName, currentProfileYearLabel);
+        document.querySelectorAll('#player-profile [data-card-meta]').forEach(el => {
+            el.innerHTML = badgesHtml;
+            el.style.display = badgesHtml ? 'inline-flex' : 'none';
         });
     }
 
@@ -346,7 +375,7 @@
         if (titleEl) {
             titleEl.textContent = 'Hexagon Attribute Radar';
         }
-        syncAllPlayerTags(currentProfilePlayerName);
+        syncAllCardMeta(currentProfilePlayerName, currentProfileYearLabel);
 
         if (!eligible) {
             if (profileRadarChart) {
@@ -589,13 +618,13 @@
         if (!playerId) return;
 
         const playerName = document.getElementById('profile-player-select').selectedOptions[0]?.textContent || '';
-        syncAllPlayerTags(playerName);
+        const yearLabel = year === 'all' ? 'All Time' : `Year ${year}`;
+        syncAllCardMeta(playerName, yearLabel);
 
         const res = await fetch(`/api/player-profile?player_id=${playerId}&year=${encodeURIComponent(year)}`);
         const data = await res.json();
         latestProfilePayload = data;
 
-        const yearLabel = year === 'all' ? 'All Time' : `Year ${year}`;
         document.getElementById('profile-header-banner').textContent =
             `${playerName} — ${yearLabel}`;
 
