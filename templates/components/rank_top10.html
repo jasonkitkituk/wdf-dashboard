@@ -67,6 +67,10 @@
         }
 
         .rank-card-header {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 6px !important;
             border-bottom: 1px solid #e2e8f0 !important;
             padding-bottom: 4px !important;
             margin-bottom: 6px !important;
@@ -85,6 +89,19 @@
 
         .rank-card-header h3 i {
             color: #0284c7;
+        }
+
+        .rank-time-badge {
+            font-size: 0.64rem !important;
+            font-weight: 700 !important;
+            color: #475569 !important;
+            background: #f1f5f9 !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 999px !important;
+            padding: 1px 7px !important;
+            line-height: 1.4 !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
         }
 
         .rank-sub-title {
@@ -152,6 +169,11 @@
                 font-size: 0.7rem !important;
             }
 
+            .rank-time-badge {
+                font-size: 0.58rem !important;
+                padding: 1px 5px !important;
+            }
+
             .rank-row-item {
                 padding: 2px 4px !important;
                 font-size: 0.72rem !important;
@@ -177,7 +199,7 @@
     <!-- AVERAGE POINT 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Average Point</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -191,7 +213,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Average Point</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -205,7 +227,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Average Point</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -222,7 +244,7 @@
     <!-- WIN 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Win</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -236,7 +258,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Win</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -250,7 +272,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Win</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -267,7 +289,7 @@
     <!-- WIN% 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Win%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -281,7 +303,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Win%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -295,7 +317,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Win%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -312,7 +334,7 @@
     <!-- GOAL 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goal</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -326,7 +348,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goal</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -340,7 +362,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goal</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -357,7 +379,7 @@
     <!-- GOAL% 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goal%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -371,7 +393,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goal%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -385,7 +407,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goal%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -402,7 +424,7 @@
     <!-- UNBEATEN% 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Unbeaten%</div>
             <div class="rank-table-header">
                 <span style="width: 22px; text-align: center;">#</span>
@@ -417,7 +439,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Unbeaten%</div>
             <div class="rank-table-header">
                 <span style="width: 22px; text-align: center;">#</span>
@@ -432,7 +454,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Unbeaten%</div>
             <div class="rank-table-header">
                 <span style="width: 22px; text-align: center;">#</span>
@@ -450,7 +472,7 @@
     <!-- ASSIST 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Assist</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -464,7 +486,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Assist</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -478,7 +500,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Assist</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -495,7 +517,7 @@
     <!-- ASSIST% 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Assist%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -509,7 +531,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Assist%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -523,7 +545,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Assist%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -540,7 +562,7 @@
     <!-- G+A 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goal+Assist</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -554,7 +576,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goal+Assist</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -568,7 +590,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goal+Assist</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -585,7 +607,7 @@
     <!-- G+A% 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goal+Assist%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -599,7 +621,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goal+Assist%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -613,7 +635,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goal+Assist%</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -630,7 +652,7 @@
     <!-- GC% 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goals Conceded %</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -644,7 +666,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goals Conceded %</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -658,7 +680,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Goals Conceded %</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -675,7 +697,7 @@
     <!-- APPEARANCES 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Appearances</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -689,7 +711,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Appearances</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -703,7 +725,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Appearances</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -720,7 +742,7 @@
     <!-- WIN STREAK 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Win Streak</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -734,7 +756,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Win Streak</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -748,7 +770,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Win Streak</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -765,7 +787,7 @@
     <!-- UNBEATEN STREAK 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Unbeaten Streak</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -779,7 +801,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Unbeaten Streak</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -793,7 +815,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Unbeaten Streak</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -810,7 +832,7 @@
     <!-- CLEAN SHEET 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Clean Sheet</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -824,7 +846,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Clean Sheet</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -838,7 +860,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Clean Sheet</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -855,7 +877,7 @@
     <!-- OWN GOAL 排行榜 -->
     <div class="rank-custom-grid">
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-globe"></i> OVERALL</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Own Goal</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -869,7 +891,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-users"></i> 9-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Own Goal</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -883,7 +905,7 @@
         </div>
 
         <div class="rank-card-box">
-            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3></div>
+            <div class="rank-card-header"><h3><i class="fa-solid fa-user-group"></i> 7-A-SIDE</h3><span class="rank-time-badge">All Time</span></div>
             <div class="rank-sub-title">Own Goal</div>
             <div class="rank-table-header">
                 <span style="width: 35px; text-align: center;">#</span>
@@ -905,6 +927,20 @@
     function getRankDays() {
         const el = document.getElementById('rank-days');
         return el ? el.value : 'all';
+    }
+
+    function getRankTimeLabel() {
+        const el = document.getElementById('rank-days');
+        if (!el) return 'All Time';
+        const opt = el.options[el.selectedIndex];
+        return opt ? opt.textContent.trim() : el.value;
+    }
+
+    function updateRankTimeBadges() {
+        const label = getRankTimeLabel();
+        document.querySelectorAll('#rank-top10 .rank-time-badge').forEach(badge => {
+            badge.textContent = label;
+        });
     }
 
     function populateRankYearOptions(startYear = 2026, futureYearsAhead = 0) {
@@ -1292,6 +1328,7 @@
     }
 
     function fetchAllRankings() {
+        updateRankTimeBadges();
         fetchAllWinRanks();
         fetchAllWinPctRanks();
         fetchAllGoalRanks();
@@ -1312,6 +1349,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         populateRankYearOptions(2026, 0);
+        updateRankTimeBadges();
         fetchAllRankings();
     });
     </script>
