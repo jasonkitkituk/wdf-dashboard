@@ -1,0 +1,512 @@
+<!-- templates/components/match_entry.html -->
+<section id="match-entry" class="content-section" style="width: 100%; min-height: 400px; display: none;">
+    <style>
+        #match-entry.active { display: block !important; }
+        .me-meta-card {
+            background: #ffffff;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            border-top: 3px solid #0284c7;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+        .me-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+        }
+        .me-field label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+        .me-field input, .me-field select, .me-field textarea {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            background: #f8fafc;
+            color: #0f172a;
+            box-sizing: border-box;
+        }
+        .me-id-preview {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 800;
+            color: #0369a1;
+            background: #e0f2fe;
+            border: 1px solid #bae6fd;
+            border-radius: 6px;
+            padding: 7px 10px;
+            font-size: 0.88rem;
+        }
+        .me-teams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .me-team-card {
+            background: #ffffff;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .me-team-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+        }
+        .me-team-subbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: #475569;
+            margin-bottom: 10px;
+            background: #f8fafc;
+            padding: 6px 8px;
+            border-radius: 6px;
+        }
+        .me-score-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .me-score-box input {
+            width: 60px;
+            text-align: center;
+            font-weight: 900;
+            font-size: 1rem;
+            padding: 4px;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+        }
+        .me-player-row {
+            display: grid;
+            grid-template-columns: 1fr 58px 58px 58px 28px;
+            gap: 6px;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 0.82rem;
+        }
+        .me-player-row input[type="number"] {
+            width: 100%;
+            text-align: center;
+            padding: 4px 2px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+        }
+        .me-col-hint {
+            display: grid;
+            grid-template-columns: 1fr 58px 58px 58px 28px;
+            gap: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .me-btn {
+            border: none;
+            border-radius: 6px;
+            padding: 7px 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .me-btn-secondary { background: #e2e8f0; color: #0f172a; }
+        .me-btn-danger { background: #fee2e2; color: #b91c1c; padding: 4px 6px; }
+        .me-btn-confirm {
+            background: #0284c7;
+            color: #ffffff;
+            padding: 11px 22px;
+            font-size: 0.95rem;
+            letter-spacing: 0.4px;
+        }
+        .me-btn-confirm:disabled { opacity: 0.6; cursor: not-allowed; }
+        .me-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .me-status {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+    </style>
+
+    <div class="section-header" style="border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 10px;">
+        <h2 style="margin: 0; font-size: 1.2rem; font-weight: 900; color: #f8fafc;">
+            <i class="fa-solid fa-clipboard-list" style="color: #0284c7;"></i> MATCH ENTRY
+        </h2>
+    </div>
+
+    <div class="me-meta-card">
+        <div class="me-meta-grid">
+            <div class="me-field">
+                <label for="me-date">Match Date</label>
+                <input type="date" id="me-date" onchange="updateMatchIdPreview()">
+            </div>
+            <div class="me-field">
+                <label for="me-seq">Match # (第幾場)</label>
+                <select id="me-seq" onchange="updateMatchIdPreview()">
+                    <option value="1">M01（第 1 場）</option>
+                    <option value="2">M02（第 2 場）</option>
+                    <option value="3">M03（第 3 場）</option>
+                    <option value="4">M04（第 4 場）</option>
+                    <option value="5">M05（第 5 場）</option>
+                    <option value="6">M06（第 6 場）</option>
+                    <option value="7">M07（第 7 場）</option>
+                    <option value="8">M08（第 8 場）</option>
+                    <option value="9">M09（第 9 場）</option>
+                    <option value="10">M10（第 10 場）</option>
+                </select>
+            </div>
+            <div class="me-field">
+                <label>Generated Match ID</label>
+                <div id="me-id-preview" class="me-id-preview">20261226-M01</div>
+            </div>
+            <div class="me-field">
+                <label for="me-aside">Format</label>
+                <select id="me-aside">
+                    <option value="9">9-a-side (9人場)</option>
+                    <option value="7">7-a-side (7人場)</option>
+                </select>
+            </div>
+            <div class="me-field">
+                <label for="me-location-select">Venue (Select)</label>
+                <select id="me-location-select" onchange="onLocationSelectChange()"></select>
+            </div>
+            <div class="me-field">
+                <label for="me-location-custom">Or Custom Venue</label>
+                <input type="text" id="me-location-custom" placeholder="輸入新地點（留空則用下拉）">
+            </div>
+        </div>
+        <div class="me-field" style="margin-top: 10px;">
+            <label for="me-report">Match Report (Optional)</label>
+            <textarea id="me-report" rows="2" placeholder="賽事簡報 / 備註"></textarea>
+        </div>
+    </div>
+
+    <div class="me-toolbar">
+        <div style="display:flex; gap:8px;">
+            <button type="button" class="me-btn me-btn-secondary" onclick="addTeamCard()">+ Add Team</button>
+            <button type="button" class="me-btn me-btn-secondary" onclick="resetMatchEntry()">Clear</button>
+        </div>
+        <button type="button" id="me-confirm-btn" class="me-btn me-btn-confirm" onclick="submitMatchToDb()">
+            CONFIRM UPDATE TO DB
+        </button>
+    </div>
+
+    <div id="me-teams-grid" class="me-teams-grid"></div>
+    <div id="me-status" class="me-status" style="color:#38bdf8;"></div>
+
+    <script>
+    let mePlayers = [];
+    let meTeamColors = [];
+    let meTeamCounter = 0;
+
+    function meEscape(s) {
+        return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function updateMatchIdPreview() {
+        const dateVal = document.getElementById('me-date').value || '20261226';
+        const seqVal = Number(document.getElementById('me-seq').value || 1);
+        const compactDate = dateVal.replace(/-/g, '');
+        const seqStr = `M${String(seqVal).padStart(2, '0')}`;
+        document.getElementById('me-id-preview').textContent = `${compactDate}-${seqStr}`;
+    }
+
+    function playerOptionsHtml(selectedId = '') {
+        return `<option value="">-- Player --</option>` + mePlayers.map(p =>
+            `<option value="${p.id}" ${String(p.id) === String(selectedId) ? 'selected' : ''}>${meEscape(p.name)}</option>`
+        ).join('');
+    }
+
+    function colorSelectHtml(selectedColor = '') {
+        const hasMatch = meTeamColors.some(c => c.toLowerCase() === String(selectedColor).toLowerCase());
+        const opts = [`<option value="">-- Color --</option>`];
+        for (const c of meTeamColors) {
+            const sel = String(c).toLowerCase() === String(selectedColor).toLowerCase() ? 'selected' : '';
+            opts.push(`<option value="${meEscape(c)}" ${sel}>${meEscape(c)}</option>`);
+        }
+        if (selectedColor && !hasMatch) {
+            opts.push(`<option value="${meEscape(selectedColor)}" selected>${meEscape(selectedColor)}</option>`);
+        }
+        opts.push(`<option value="__CUSTOM__">+ Custom...</option>`);
+        return opts.join('');
+    }
+
+    function onColorSelectChange(sel) {
+        const customInput = sel.nextElementSibling;
+        if (sel.value === '__CUSTOM__') {
+            customInput.style.display = 'inline-block';
+            customInput.focus();
+        } else {
+            customInput.style.display = 'none';
+            customInput.value = '';
+        }
+        syncOpponentLabels();
+    }
+
+    function getCardColor(card) {
+        const sel = card.querySelector('.me-team-color-select');
+        const custom = card.querySelector('.me-team-color-custom');
+        if (sel.value === '__CUSTOM__') return custom.value.trim();
+        return sel.value.trim();
+    }
+
+    function syncOpponentLabels() {
+        const cards = Array.from(document.querySelectorAll('#me-teams-grid .me-team-card'));
+        const colors = cards.map(c => getCardColor(c) || '—');
+        cards.forEach((card, idx) => {
+            const oppNames = colors.filter((_, i) => i !== idx);
+            const oppLabel = oppNames.length ? oppNames.join(' / ') : 'Auto';
+            const el = card.querySelector('.me-opp-preview');
+            if (el) el.textContent = `vs ${oppLabel}`;
+        });
+        recalcTeamCleanSheets();
+    }
+
+    function recalcTeamCleanSheets() {
+        const cards = Array.from(document.querySelectorAll('#me-teams-grid .me-team-card'));
+        const gfs = cards.map(c => Number(c.querySelector('.me-team-gf').value || 0));
+        const totalGf = gfs.reduce((a, b) => a + b, 0);
+
+        cards.forEach((card, idx) => {
+            const gf = gfs[idx];
+            const gc = Math.max(0, totalGf - gf);
+            const gcEl = card.querySelector('.me-gc-preview');
+            const csCheckbox = card.querySelector('.me-team-cs');
+            if (gcEl) gcEl.textContent = `GA: ${gc}`;
+            if (csCheckbox && csCheckbox.dataset.manual !== 'true') {
+                csCheckbox.checked = (gc === 0);
+            }
+        });
+    }
+
+    function onLocationSelectChange() {
+        const sel = document.getElementById('me-location-select');
+        const custom = document.getElementById('me-location-custom');
+        if (sel.value) custom.value = '';
+    }
+
+    function addTeamCard(defaultColor = '') {
+        meTeamCounter += 1;
+        const idx = meTeamCounter;
+        const fallback = meTeamColors[idx - 1] || '';
+        const colorVal = defaultColor || fallback;
+
+        const card = document.createElement('div');
+        card.className = 'me-team-card';
+        card.dataset.teamId = idx;
+        card.innerHTML = `
+            <div class="me-team-head">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <select class="me-team-color-select" onchange="onColorSelectChange(this)"
+                            style="width:130px; padding:5px 8px; border:1px solid #94a3b8; border-radius:6px; font-weight:800;">
+                        ${colorSelectHtml(colorVal)}
+                    </select>
+                    <input type="text" class="me-team-color-custom" oninput="syncOpponentLabels()" placeholder="自訂顏色"
+                           style="display:none; width:105px; padding:5px 8px; border:1px solid #94a3b8; border-radius:6px; font-weight:700;">
+                </div>
+                <div class="me-score-box">
+                    <span style="font-size:0.75rem; font-weight:700; color:#64748b;" title="Goals For (該隊入球)">GF</span>
+                    <input type="number" class="me-team-gf" min="0" value="0" oninput="recalcTeamCleanSheets()">
+                    <button type="button" class="me-btn me-btn-danger" onclick="this.closest('.me-team-card').remove(); syncOpponentLabels();">✕</button>
+                </div>
+            </div>
+            <div class="me-team-subbar">
+                <span class="me-opp-preview" style="font-weight:700; color:#0369a1;">vs Auto</span>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span class="me-gc-preview" style="font-weight:700;">GA: 0</span>
+                    <label style="display:flex; align-items:center; gap:4px; margin:0; cursor:pointer; font-weight:800; color:#0f172a;">
+                        <input type="checkbox" class="me-team-cs" onchange="this.dataset.manual='true'">
+                        Team CS
+                    </label>
+                </div>
+            </div>
+            <div class="me-col-hint">
+                <span style="text-align:left;">Player</span>
+                <span>G</span>
+                <span>A</span>
+                <span>OG</span>
+                <span></span>
+            </div>
+            <div class="me-players-list"></div>
+            <button type="button" class="me-btn me-btn-secondary" style="margin-top:6px; width:100%;" onclick="addPlayerRow(this)">
+                + Add Player
+            </button>
+        `;
+        document.getElementById('me-teams-grid').appendChild(card);
+        const list = card.querySelector('.me-players-list');
+        for (let i = 0; i < 3; i++) addPlayerRow(list);
+        syncOpponentLabels();
+    }
+
+    function addPlayerRow(btnOrList) {
+        const list = btnOrList.classList?.contains('me-players-list')
+            ? btnOrList
+            : btnOrList.previousElementSibling;
+        const row = document.createElement('div');
+        row.className = 'me-player-row';
+        row.innerHTML = `
+            <select class="me-p-id">${playerOptionsHtml()}</select>
+            <input type="number" class="me-p-g" min="0" value="0" title="Goals">
+            <input type="number" class="me-p-a" min="0" value="0" title="Assists">
+            <input type="number" class="me-p-og" min="0" value="0" title="Own Goals">
+            <button type="button" class="me-btn me-btn-danger" onclick="this.parentElement.remove()">×</button>
+        `;
+        list.appendChild(row);
+    }
+
+    function resetMatchEntry() {
+        document.getElementById('me-seq').value = '1';
+        document.getElementById('me-report').value = '';
+        document.getElementById('me-teams-grid').innerHTML = '';
+        document.getElementById('me-status').textContent = '';
+        meTeamCounter = 0;
+        addTeamCard(meTeamColors[0] || '');
+        addTeamCard(meTeamColors[1] || '');
+        updateMatchIdPreview();
+    }
+
+    async function initMatchEntry() {
+        const dateEl = document.getElementById('me-date');
+        if (!dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+        updateMatchIdPreview();
+
+        const res = await fetch('/api/match-entry/options');
+        const data = await res.json();
+        mePlayers = data.players || [];
+        meTeamColors = data.team_colors || [];
+
+        const locSel = document.getElementById('me-location-select');
+        locSel.innerHTML = `<option value="">-- Select Venue --</option>` + (data.locations || []).map(l =>
+            `<option value="${l.id}">${meEscape(l.name)}</option>`
+        ).join('');
+
+        if (document.getElementById('me-teams-grid').children.length === 0) {
+            resetMatchEntry();
+        } else {
+            document.querySelectorAll('#match-entry .me-p-id').forEach(sel => {
+                const cur = sel.value;
+                sel.innerHTML = playerOptionsHtml(cur);
+            });
+            document.querySelectorAll('#match-entry .me-team-card').forEach(card => {
+                const sel = card.querySelector('.me-team-color-select');
+                const cur = getCardColor(card);
+                sel.innerHTML = colorSelectHtml(cur);
+            });
+            syncOpponentLabels();
+        }
+    }
+
+    async function submitMatchToDb() {
+        const statusEl = document.getElementById('me-status');
+        const btn = document.getElementById('me-confirm-btn');
+
+        const matchDate = document.getElementById('me-date').value;
+        const matchSeq = Number(document.getElementById('me-seq').value || 1);
+        const pitchAside = Number(document.getElementById('me-aside').value);
+        const locationId = document.getElementById('me-location-select').value || null;
+        const locationName = document.getElementById('me-location-custom').value.trim();
+        const matchReport = document.getElementById('me-report').value.trim();
+
+        const teams = [];
+        const usedPlayers = new Set();
+        const usedColors = new Set();
+
+        for (const card of document.querySelectorAll('#me-teams-grid .me-team-card')) {
+            const teamColor = getCardColor(card);
+            if (!teamColor) {
+                statusEl.style.color = '#f87171';
+                statusEl.textContent = '請為每一隊選擇或輸入顏色。';
+                return;
+            }
+            if (usedColors.has(teamColor.toLowerCase())) {
+                statusEl.style.color = '#f87171';
+                statusEl.textContent = `同一場比賽不能重複使用隊伍顏色「${teamColor}」。`;
+                return;
+            }
+            usedColors.add(teamColor.toLowerCase());
+
+            const goalsFor = Number(card.querySelector('.me-team-gf').value || 0);
+            const teamCs = card.querySelector('.me-team-cs').checked;
+            const players = [];
+
+            for (const row of card.querySelectorAll('.me-player-row')) {
+                const pid = row.querySelector('.me-p-id').value;
+                if (!pid) continue;
+                if (usedPlayers.has(pid)) {
+                    statusEl.style.color = '#f87171';
+                    statusEl.textContent = '同一場比賽不能重複選擇同一位球員。';
+                    return;
+                }
+                usedPlayers.add(pid);
+                players.push({
+                    player_id: Number(pid),
+                    goals: Number(row.querySelector('.me-p-g').value || 0),
+                    assists: Number(row.querySelector('.me-p-a').value || 0),
+                    own_goals: Number(row.querySelector('.me-p-og').value || 0)
+                });
+            }
+            teams.push({ team_color: teamColor, goals_for: goalsFor, clean_sheet: teamCs, players });
+        }
+
+        if (!matchDate || teams.length < 2) {
+            statusEl.style.color = '#f87171';
+            statusEl.textContent = '請填寫日期並至少保留 2 隊。';
+            return;
+        }
+
+        btn.disabled = true;
+        statusEl.style.color = '#38bdf8';
+        statusEl.textContent = 'Uploading to DB...';
+
+        try {
+            const res = await fetch('/api/match-entry/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    match_date: matchDate,
+                    match_seq: matchSeq,
+                    pitch_aside: pitchAside,
+                    location_id: locationId ? Number(locationId) : null,
+                    location_name: locationName,
+                    match_report: matchReport,
+                    teams
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Upload failed');
+
+            statusEl.style.color = '#4ade80';
+            statusEl.textContent = `已寫入 DB（Match ID: ${data.match_id}）。`;
+        } catch (err) {
+            statusEl.style.color = '#f87171';
+            statusEl.textContent = `失敗：${err.message}`;
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', initMatchEntry);
+    </script>
+</section>

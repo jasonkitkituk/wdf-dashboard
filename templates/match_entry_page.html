@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match Entry</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 16px;
+            background: #0f172a;
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .me-page-wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .me-topbar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+        .me-back-link {
+            color: #38bdf8;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+        .me-back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="me-page-wrap">
+        <div class="me-topbar">
+            <a class="me-back-link" href="/">← Back to Main Dashboard</a>
+        </div>
+        {% include 'components/match_entry.html' %}
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const section = document.getElementById('match-entry');
+            if (section) {
+                section.classList.add('active');
+                section.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

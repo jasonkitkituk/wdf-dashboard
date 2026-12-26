@@ -17,6 +17,9 @@ from routes.match_routes import match_bp
 from routes.db import get_db_connection
 from routes.profile_routes import profile_bp
 
+from routes.match_entry_routes import match_entry_bp
+
+
 app = Flask(__name__)
 
 app.register_blueprint(part_bp)
@@ -27,6 +30,7 @@ app.register_blueprint(lmf_bp)
 app.register_blueprint(match_bp)
 app.register_blueprint(profile_bp)
 
+app.register_blueprint(match_entry_bp)
 
 # 優先讀取 Render 環境變數的 DATABASE_URL
 
