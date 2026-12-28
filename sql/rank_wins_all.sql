@@ -21,26 +21,29 @@ WITH player_win_stats AS (
 ),
 rank_overall AS (
     SELECT 
-        ROW_NUMBER() OVER (ORDER BY wins_overall DESC, apps_overall DESC) AS rank,
+        ROW_NUMBER() OVER (ORDER BY wins_overall DESC, apps_overall ASC, player_name ASC) AS rank,
         player_name, wins_overall AS wins, apps_overall AS appearances
     FROM player_win_stats
     WHERE wins_overall > 0
+    ORDER BY wins_overall DESC, apps_overall ASC, player_name ASC
     LIMIT 10
 ),
 rank_9side AS (
     SELECT 
-        ROW_NUMBER() OVER (ORDER BY wins_9side DESC, apps_9side DESC) AS rank,
+        ROW_NUMBER() OVER (ORDER BY wins_9side DESC, apps_9side ASC, player_name ASC) AS rank,
         player_name, wins_9side AS wins, apps_9side AS appearances
     FROM player_win_stats
     WHERE wins_9side > 0
+    ORDER BY wins_9side DESC, apps_9side ASC, player_name ASC
     LIMIT 10
 ),
 rank_7side AS (
     SELECT 
-        ROW_NUMBER() OVER (ORDER BY wins_7side DESC, apps_7side DESC) AS rank,
+        ROW_NUMBER() OVER (ORDER BY wins_7side DESC, apps_7side ASC, player_name ASC) AS rank,
         player_name, wins_7side AS wins, apps_7side AS appearances
     FROM player_win_stats
     WHERE wins_7side > 0
+    ORDER BY wins_7side DESC, apps_7side ASC, player_name ASC
     LIMIT 10
 )
 SELECT 
