@@ -1,7 +1,19 @@
 <!-- templates/components/match_stat.html -->
 <section id="match-stat" class="content-section">
-    <div class="section-header">
+    <div class="section-header" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
         <h2><i class="fa-solid fa-calendar-days"></i> Match Statistics Dashboard</h2>
+        <div class="stat-filter-bar" style="display:flex; align-items:center; gap:8px;">
+            <label for="stat-year-select" style="font-size:0.85rem; font-weight:700; color:var(--text-secondary);">
+                <i class="fa-solid fa-filter"></i> Year
+            </label>
+            <select id="stat-year-select" onchange="onStatYearChange(this.value)"
+                    style="background:var(--bg-card); color:var(--text-primary); border:1px solid var(--border-color); border-radius:8px; padding:6px 12px; font-size:0.88rem; font-weight:700; cursor:pointer;">
+                <option value="all" {{ 'selected' if (selected_year or 'all') == 'all' else '' }}>All Time</option>
+                {% for y in (available_years or ['2026', '2027']) %}
+                <option value="{{ y }}" {{ 'selected' if selected_year == (y | string) else '' }}>Year {{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
     </div>
 
     <style>
@@ -111,7 +123,6 @@
     <!-- 📊 第一部分：Match General Stat (各項數據獨立成方塊卡片) -->
     <div style="margin-bottom: 24px;">
         <h3 style="margin-bottom: 16px; color: var(--text-primary); font-size: 1.1rem;">
-            <!--<i class="fa-solid fa-chart-line"></i> General Metrics-->
             <i class="fas fa-list"></i> General Metrics
         </h3>
         <div class="stat-dashboard-grid">
@@ -146,7 +157,7 @@
                 </div>
             </div>
 
-            <!-- Clean Sheet (獨立一格，以比賽場次為單位) -->
+            <!-- Clean Sheet -->
             <div class="stat-box-card">
                 <div class="stat-box-title"><i class="fa-solid fa-shield-halved"></i> Clean Sheet</div>
                 <div class="metric-grid">
@@ -156,7 +167,7 @@
                 </div>
             </div>
 
-            <!-- Own Goal (獨立一格) -->
+            <!-- Own Goal -->
             <div class="stat-box-card">
                 <div class="stat-box-title"><i class="fa-solid fa-triangle-exclamation"></i> Own Goal </div>
                 <div class="metric-grid">
@@ -261,4 +272,95 @@
         </div>
     </div>
 
+    <script>
+        const STAT_TAB_STORAGE_KEY = 'active_dashboard_tab';
+
+        function clearAllSectionInlineDisplay() {
+            document.querySelectorAll('.content-section').forEach(sec => {
+                sec.style.removeProperty('display');
+            });
+        }
+
+        function activateMatchStatSection() {
+            const target = document.getElementById('match-stat');
+            if (!target) return;
+
+            document.querySelectorAll('.content-section').forEach(sec => {
+                sec.classList.remove('active');
+                sec.style.removeProperty('display');
+            });
+
+            target.classList.add('active');
+
+            document.querySelectorAll('[data-tab], [data-section], [data-target], .nav-item, .tab-btn').forEach(el => {
+                const key = el.dataset.tab || el.dataset.section || el.dataset.target || el.getAttribute('href') || '';
+                const isMatch = key === 'match-stat' || key === '#match-stat';
+                el.classList.toggle('active', isMatch);
+            });
+        }
+
+        function onStatYearChange(yearVal) {
+            try {
+                sessionStorage.setItem(STAT_TAB_STORAGE_KEY, 'match-stat');
+            } catch (e) {}
+
+            const url = new URL(window.location.href);
+            if (!yearVal || yearVal === 'all') {
+                url.searchParams.delete('year');
+            } else {
+                url.searchParams.set('year', yearVal);
+            }
+            url.hash = 'match-stat';
+            window.location.href = url.toString();
+        }
+
+        function restoreMatchStatIfNeeded() {
+            const params = new URLSearchParams(window.location.search);
+            const hasYearParam = params.has('year');
+            const hasHash = window.location.hash === '#match-stat';
+            let savedTab = '';
+            try {
+                savedTab = sessionStorage.getItem(STAT_TAB_STORAGE_KEY) || '';
+            } catch (e) {}
+
+            if (hasHash || (hasYearParam && savedTab === 'match-stat')) {
+                activateMatchStatSection();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 先清掉可能殘留的 inline display，再決定是否切到 match-stat
+            clearAllSectionInlineDisplay();
+            restoreMatchStatIfNeeded();
+
+            // 監聽導覽列點擊：切去其他分頁時清掉 inline display 並更新記錄
+            document.addEventListener('click', (e) => {
+                const navEl = e.target.closest('[data-tab], [data-section], [data-target], .nav-item, .tab-btn, a[href^="#"]');
+                if (!navEl) return;
+
+                const rawKey = (
+                    navEl.dataset.tab ||
+                    navEl.dataset.section ||
+                    navEl.dataset.target ||
+                    navEl.getAttribute('href') ||
+                    ''
+                ).replace(/^#/, '');
+
+                if (!rawKey) return;
+
+                clearAllSectionInlineDisplay();
+                try {
+                    sessionStorage.setItem(STAT_TAB_STORAGE_KEY, rawKey);
+                } catch (err) {}
+            }, true);
+        });
+
+        window.addEventListener('hashchange', () => {
+            if (window.location.hash === '#match-stat') {
+                activateMatchStatSection();
+            } else {
+                clearAllSectionInlineDisplay();
+            }
+        });
+    </script>
 </section>

@@ -42,69 +42,91 @@ def load_sql_query(filename):
 
 @app.route('/')
 def index():
+    selected_year = (request.args.get('year') or 'all').strip()
+    if selected_year != 'all' and not selected_year.isdigit():
+        selected_year = 'all'
+
     format_stats = None
     team_stats = None
-    rank_overall = []
-    rank_9side = []
-    rank_7side = []
+    location_stats = []
+    available_years = []  # 完全由 DB 決定，不 hardcode 任何年份
+    rank_win_overall = []
+    rank_win_9side = []
+    rank_win_7side = []
     rank_winpct_overall = []
     rank_winpct_9side = []
     rank_winpct_7side = []
 
-
-    # 💡 宣告變數儲存資料日期範圍預設值
     date_range = {"from_date": "N/A", "end_date": "N/A"}
 
     try:
         conn = get_db_connection()
         cur = conn.cursor()
 
-        # 0. 查詢 matches 表格最早與最遲的日期
-        cur.execute("SELECT MIN(match_date) AS min_date, MAX(match_date) AS max_date FROM matches;")
+        # 只從 matches 實際存在的 match_date 抓年份（有 2028 賽事就會出現 2028，沒有就不會出現）
+        cur.execute("""
+            SELECT DISTINCT EXTRACT(YEAR FROM match_date)::int AS y
+            FROM public.matches
+            WHERE match_date IS NOT NULL
+            ORDER BY y DESC;
+        """)
+        available_years = [
+            str(r['y']) for r in (cur.fetchall() or []) if r.get('y') is not None
+        ]
+
+        # 若網址帶的 ?year= 在 DB 裡不存在，自動退回 'all'
+        if selected_year != 'all' and selected_year not in available_years:
+            selected_year = 'all'
+
+        # 查詢 matches 最早與最遲日期
+        cur.execute("SELECT MIN(match_date) AS min_date, MAX(match_date) AS max_date FROM public.matches;")
         date_res = cur.fetchone()
         if date_res and date_res.get('min_date') and date_res.get('max_date'):
-            # 💡 將日期格式化為 DD-MMM-YYYY (例如: 27-Nov-2025)
             date_range["from_date"] = date_res['min_date'].strftime('%d-%b-%Y')
             date_range["end_date"] = date_res['max_date'].strftime('%d-%b-%Y')
-        
-        # 1. 讀取並執行第一個 SQL (format_stats.sql)
-        sql_format = load_sql_query('format_stats.sql')
-        cur.execute(sql_format)
-        format_stats = cur.fetchone() # 取得一筆加總結果
-        
-        sql_team = load_sql_query('team_color_stats.sql')
-        cur.execute(sql_team)
-        team_stats = cur.fetchone() # 取得一筆加總結果
 
-        cur.execute(load_sql_query('location_stats.sql'))
+        year_params = (selected_year, selected_year)
+
+        # 1. General Metrics
+        sql_format = load_sql_query('format_stats.sql')
+        cur.execute(sql_format, year_params)
+        format_stats = cur.fetchone()
+
+        # 2. Team Color WLD
+        sql_team = load_sql_query('team_color_stats.sql')
+        cur.execute(sql_team, year_params)
+        team_stats = cur.fetchone()
+
+        # 3. Location Stats
+        sql_location = load_sql_query('location_stats.sql')
+        cur.execute(sql_location, year_params)
         location_stats = cur.fetchall()
 
-        cur.execute(load_sql_query('rank_wins_all.sql'))
-        rank_wins_data = cur.fetchone()
-        # 從合併查詢的結果中解包出三個清單（若為 None 則給予空陣列 []）
+        # 4. 首頁 Win / Win% 排行榜
+        sql_wins = load_sql_query('rank_wins_all.sql').replace('-- {{DATE_FILTER}}', '')
+        cur.execute(sql_wins)
+        rank_wins_data = cur.fetchone() or {}
         rank_win_overall = rank_wins_data.get('overall') or []
         rank_win_9side = rank_wins_data.get('nine_side') or []
         rank_win_7side = rank_wins_data.get('seven_side') or []
 
-        cur.execute(load_sql_query('rank_winpct_all.sql'))
-        rank_winpct_data = cur.fetchone()
-
+        sql_winpct = load_sql_query('rank_winpct_all.sql').replace('-- {{DATE_FILTER}}', '')
+        cur.execute(sql_winpct)
+        rank_winpct_data = cur.fetchone() or {}
         rank_winpct_overall = rank_winpct_data.get('overall') or []
         rank_winpct_9side = rank_winpct_data.get('nine_side') or []
         rank_winpct_7side = rank_winpct_data.get('seven_side') or []
 
-
-
-        
         cur.close()
         conn.close()
     except Exception as e:
         print(f"資料庫查詢錯誤: {e}")
 
-    # 渲染首頁並傳入兩個統計資料物件
     return render_template(
-        'index.html', 
-        format_stats=format_stats, 
+        'index.html',
+        selected_year=selected_year,
+        available_years=available_years,
+        format_stats=format_stats,
         team_stats=team_stats,
         location_stats=location_stats,
         rank_overall=rank_win_overall,

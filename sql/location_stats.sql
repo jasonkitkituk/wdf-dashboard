@@ -4,9 +4,11 @@ SELECT
     COUNT(CASE WHEN m.pitch_aside = 7 THEN 1 END) AS count_7aside,
     COUNT(m.id) AS overall_total
 FROM 
-    locations l
+    public.locations l
 JOIN 
-    matches m ON l.id = m.location_id
+    public.matches m ON l.id = m.location_id
+WHERE
+    (%s = 'all' OR EXTRACT(YEAR FROM m.match_date)::text = %s)
 GROUP BY 
     l.id, l.name
 HAVING 
