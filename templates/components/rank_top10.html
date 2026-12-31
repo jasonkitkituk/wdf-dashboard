@@ -961,7 +961,7 @@
         }
     }
 
-    function renderGenericRankTable(elementId, rows, valueKey, valueColor = '#0284c7', isPct = false) {
+    function renderGenericRankTable(elementId, rows, valueKey, valueColor = '#0284c7', isPct = false, subValueKey = null) {
         const container = document.getElementById(elementId);
         if (!container) return;
 
@@ -980,19 +980,23 @@
 
             const rawVal = row[valueKey];
             let valDisplay = rawVal ?? '';
-            if (isPct) {
-                valDisplay = Number(rawVal ?? 0).toFixed(2) + '%';
-            } else if (typeof rawVal === 'number' && !Number.isInteger(rawVal)) {
-                valDisplay = Number(rawVal).toFixed(2);
+            if (rawVal !== undefined && rawVal !== null && rawVal !== '') {
+                if (isPct) {
+                    valDisplay = Number(rawVal).toFixed(2) + '%';
+                } else if (!Number.isNaN(Number(rawVal)) && !Number.isInteger(Number(rawVal))) {
+                    valDisplay = Number(rawVal).toFixed(2);
+                }
             }
 
             let subValDisplay = '';
-            if (valueKey === 'appearances') {
+            if (subValueKey) {
+                subValDisplay = row[subValueKey] ?? '';
+            } else if (valueKey === 'appearances') {
                 subValDisplay = row.wins ?? '';
             } else if (valueKey === 'unbeaten_streak' || valueKey === 'win_streak') {
                 subValDisplay = row.appearances ?? row.apps ?? '';
             } else {
-                subValDisplay = row.appearances ?? row.apps ?? row.goal_pct ?? row.assist_pct ?? row.ga_pct ?? row.wins ?? row.gc ?? '';
+                subValDisplay = row.appearances ?? row.apps ?? row.goal_pct ?? row.assist_pct ?? row.ga_pct ?? row.wins ?? '';
             }
 
             const playerName = row.player_name ?? row.name ?? '';
@@ -1255,9 +1259,9 @@
         fetch(`/api/rank-gcpct-all?days=${days}`)
             .then(res => res.json())
             .then(data => {
-                renderGenericRankTable('gcpct-rank-overall', data.overall, 'gc_pct', '#dc2626');
-                renderGenericRankTable('gcpct-rank-9side', data.nine_side, 'gc_pct', '#dc2626');
-                renderGenericRankTable('gcpct-rank-7side', data.seven_side, 'gc_pct', '#dc2626');
+                renderGenericRankTable('gcpct-rank-overall', data.overall, 'gc_pct', '#dc2626', false, 'gc');
+                renderGenericRankTable('gcpct-rank-9side', data.nine_side, 'gc_pct', '#dc2626', false, 'gc');
+                renderGenericRankTable('gcpct-rank-7side', data.seven_side, 'gc_pct', '#dc2626', false, 'gc');
             });
     }
 

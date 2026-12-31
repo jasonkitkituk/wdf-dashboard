@@ -13,17 +13,21 @@ WITH player_assist_stats AS (
       -- {{DATE_FILTER}}
     GROUP BY pl.id, pl.name
     HAVING COUNT(pms.match_id) >= %s
+),
+ranked AS (
+    SELECT 
+        ROW_NUMBER() OVER (
+            ORDER BY (p.total_assists::NUMERIC / NULLIF(p.appearances, 0)) DESC, 
+                     p.total_assists DESC, 
+                     p.player_name ASC
+        ) AS rank,
+        p.player_name,
+        p.total_assists AS assists,
+        p.appearances,
+        ROUND((p.total_assists::NUMERIC / NULLIF(p.appearances, 0)), 2) AS assist_pct
+    FROM player_assist_stats p
 )
-SELECT 
-    ROW_NUMBER() OVER (
-        ORDER BY (p.total_assists::NUMERIC / NULLIF(p.appearances, 0)) DESC, 
-                 p.total_assists DESC, 
-                 p.player_name ASC
-    ) AS rank,
-    p.player_name,
-    p.total_assists AS assists,
-    p.appearances,
-    ROUND((p.total_assists::NUMERIC / NULLIF(p.appearances, 0)), 2) AS assist_pct
-FROM player_assist_stats p
-ORDER BY assist_pct DESC, p.total_assists DESC, p.player_name ASC
+SELECT rank, player_name, assists, appearances, assist_pct
+FROM ranked
+ORDER BY rank ASC
 LIMIT 10;
